@@ -676,6 +676,7 @@
     <!--Trimmer-->
     <string name="trimmer__deleting_old_messages">Изтриване на стари съобщения…</string>
     <string name="trimmer__old_messages_successfully_deleted">Старите съобщения са успешно изтрити</string>
+    <string name="trimmer__old_messages_trim_incomplete">Не беше възможно да се съкратят всички разговори. Някои може вече да са били съкратени.</string>
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Изображение за добре дошли</string>
     <string name="recipient_preferences__muted_when_blocked">Заглушен при блокиране</string>

@@ -676,6 +676,7 @@
   <!--Trimmer-->
   <string name="trimmer__deleting_old_messages">Sletter gamle beskeder…</string>
   <string name="trimmer__old_messages_successfully_deleted">Gamle beskeder er slettet</string>
+  <string name="trimmer__old_messages_trim_incomplete">Det var ikke muligt at trimme alle samtaler. Nogle er muligvis allerede blevet trimmet.</string>
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Velkomstbillede</string>
   <string name="recipient_preferences__muted_when_blocked">Lyd slået fra, når der er blokeret</string>

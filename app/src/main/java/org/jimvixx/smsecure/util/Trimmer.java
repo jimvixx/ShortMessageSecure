@@ -34,6 +34,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import org.jimvixx.smsecure.R;
 import org.jimvixx.smsecure.database.DatabaseFactory;
+import org.jimvixx.smsecure.database.ThreadDatabase.TrimAllResult;
 import org.jimvixx.smsecure.database.ThreadDatabase;
 
 import java.lang.ref.WeakReference;
@@ -77,9 +78,9 @@ public final class Trimmer {
         maybeShowDialog();
         executor.execute(() -> {
           try {
-            DatabaseFactory.getThreadDatabase(appContext)
+            TrimAllResult result = DatabaseFactory.getThreadDatabase(appContext)
                     .trimAllThreads(threadLengthLimit, this);
-            postFinished(true);
+            postFinished(result.isSuccessful());
           } catch (Throwable t) {
             postFinished(false);
           } finally {
@@ -122,7 +123,7 @@ public final class Trimmer {
                 ctx,
                 success
                         ? R.string.trimmer__old_messages_successfully_deleted
-                        : R.string.trimmer__deleting_old_messages, // fallback message on error
+                        : R.string.trimmer__old_messages_trim_incomplete,
                 Toast.LENGTH_LONG
         ).show();
       });

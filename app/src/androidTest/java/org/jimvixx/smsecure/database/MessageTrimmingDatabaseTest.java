@@ -166,6 +166,19 @@ public class MessageTrimmingDatabaseTest {
     assertEquals(1, scalar(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 42"));
   }
 
+  @Test public void retentionAboveMessageCountKeepsEveryTransportMessage() throws Exception {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    insertThread(db, 42, 0, 0);
+    insertSms(db, 1, 42, 1000, "sms");
+    insertMms(db, 2, 42, 2000, "mms");
+
+    MessageTrimmingDatabase.TrimResult result = trim(42, 10);
+
+    assertEquals(MessageTrimmingDatabase.Status.NO_OP, result.status);
+    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 42"));
+    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM mms WHERE thread_id = 42"));
+  }
+
   @Test public void rollbackRestoresSmsMmsPartsQueueAndThreadMetadata() throws Exception {
     SQLiteDatabase db = helper.getWritableDatabase();
     insertThread(db, 42, 1, 8);
@@ -240,24 +253,97 @@ public class MessageTrimmingDatabaseTest {
     assertEquals(1, scalar(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 42"));
   }
 
-  @Test public void existingProductionSmsOnlyTrimLeavesHiddenMmsAndAttachmentsUntouched() throws Exception {
+  @Test public void productionTrimEntryPointUsesUnifiedLimitAndQueuesMmsCleanup() throws Exception {
     SQLiteDatabase db = helper.getWritableDatabase();
     insertThread(db, 42, 1, 3);
     insertSms(db, 1, 42, 1000, "old sms");
     insertSms(db, 2, 42, 2000, "middle sms");
     insertSms(db, 3, 42, 3000, "new sms");
-    insertMms(db, 4, 42, 9000, "hidden mms");
-    insertPart(db, 41, 4, "/synthetic/hidden.bin", "/synthetic/hidden-thumb.jpg", 1);
+    insertMms(db, 4, 42, 9000, "newest mms");
+    insertPart(db, 41, 4, "/synthetic/old.bin", "/synthetic/old-thumb.jpg", 1);
+    insertMms(db, 5, 42, 8000, "obsolete mms");
+    insertPart(db, 51, 5, "/synthetic/obsolete.bin", null, 1);
 
-    new ThreadDatabase(context, helper).trimThread(42, 1);
+    MessageTrimmingDatabase.TrimResult result = new ThreadDatabase(context, helper).trimThread(42, 1);
 
-    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 42"));
+    assertEquals(MessageTrimmingDatabase.Status.TRIMMED, result.status);
+    assertEquals(3, result.deletedSmsCount);
+    assertEquals(1, result.deletedMmsCount);
+    assertEquals(0, scalar(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 42"));
     assertEquals(1, scalar(db, "SELECT COUNT(*) FROM mms WHERE _id = 4"));
-    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM part WHERE mid = 4"));
-    assertEquals(0, scalar(db, "SELECT COUNT(*) FROM attachment_cleanup"));
-    assertEquals(2, scalar(db, "SELECT message_count FROM thread WHERE _id = 42"));
+    assertEquals(0, scalar(db, "SELECT COUNT(*) FROM mms WHERE _id = 5"));
+    assertEquals(0, scalar(db, "SELECT COUNT(*) FROM part WHERE mid = 5"));
+    assertEquals(1, scalar(db, "SELECT message_count FROM thread WHERE _id = 42"));
+    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM attachment_cleanup WHERE source_mms_id = 5"));
     assertEquals(1, scalar(db, "SELECT archived FROM thread WHERE _id = 42"));
     assertEquals(3, scalar(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+  }
+
+  @Test public void manualTrimIncludesArchivedMmsOnlyAndMixedThreads() throws Exception {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    insertThread(db, 42, 1, 7);
+    insertThread(db, 43, 1, 8);
+    insertThread(db, 44, 0, 0);
+    insertMms(db, 1, 42, 1000, "old archived mms");
+    insertMms(db, 2, 42, 2000, "new archived mms");
+    insertPart(db, 21, 1, "/synthetic/archived.bin", null, 1);
+    insertSms(db, 3, 43, 3000, "new mixed sms");
+    insertMms(db, 4, 43, 2000, "old mixed mms");
+    insertPart(db, 41, 4, "/synthetic/mixed.bin", "/synthetic/mixed-thumb.jpg", 1);
+    insertSms(db, 5, 44, 1000, "only regular sms");
+
+    int[] progress = new int[2];
+    ThreadDatabase.TrimAllResult result = new ThreadDatabase(context, helper)
+            .trimAllThreads(1, (complete, total) -> {
+              progress[0] = complete;
+              progress[1] = total;
+            });
+
+    assertTrue(result.isSuccessful());
+    assertEquals(3, result.threadCount);
+    assertEquals(2, result.trimmedThreadCount);
+    assertEquals(0, result.failedThreadCount);
+    assertEquals(3, progress[0]);
+    assertEquals(3, progress[1]);
+    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM mms WHERE thread_id = 42"));
+    assertEquals(0, scalar(db, "SELECT COUNT(*) FROM mms WHERE _id = 1"));
+    assertEquals(0, scalar(db, "SELECT COUNT(*) FROM mms WHERE _id = 4"));
+    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM sms WHERE _id = 3"));
+    assertEquals(1, scalar(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(7, scalar(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+    assertEquals(1, scalar(db, "SELECT archived FROM thread WHERE _id = 43"));
+    assertEquals(8, scalar(db, "SELECT pinned_order FROM thread WHERE _id = 43"));
+    assertEquals(3, scalar(db, "SELECT COUNT(*) FROM attachment_cleanup"));
+  }
+
+  @Test public void manualTrimReportsThreadFailureAndContinuesOtherThreads() throws Exception {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    insertThread(db, 42, 1, 9);
+    insertThread(db, 43, 0, 0);
+    insertSms(db, 1, 42, 1000, "old sms");
+    insertMms(db, 2, 42, 2000, "old mms");
+    insertPart(db, 21, 2, "/synthetic/failure.bin", "/synthetic/failure-thumb.jpg", 1);
+    insertSms(db, 3, 42, 3000, "new sms");
+    insertSms(db, 4, 43, 1000, "old other");
+    insertSms(db, 5, 43, 2000, "new other");
+    db.execSQL("CREATE TRIGGER reject_mms_trim BEFORE DELETE ON mms " +
+            "BEGIN SELECT RAISE(ABORT, 'synthetic trim failure'); END");
+
+    ThreadDatabase.TrimAllResult result = new ThreadDatabase(context, helper)
+            .trimAllThreads(1, (complete, total) -> {});
+
+    assertFalse(result.isSuccessful());
+    assertEquals(2, result.threadCount);
+    assertEquals(1, result.trimmedThreadCount);
+    assertEquals(1, result.failedThreadCount);
+    assertEquals(2, scalar(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 42"));
+    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM mms WHERE _id = 2"));
+    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM part WHERE mid = 2"));
+    assertEquals(0, scalar(db, "SELECT COUNT(*) FROM attachment_cleanup"));
+    assertEquals(0, scalar(db, "SELECT message_count FROM thread WHERE _id = 42"));
+    assertEquals(1, scalar(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(9, scalar(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+    assertEquals(1, scalar(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 43"));
   }
 
   private MessageTrimmingDatabase.TrimResult trim(long threadId, int limit) {

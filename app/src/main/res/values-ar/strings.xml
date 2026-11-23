@@ -732,6 +732,7 @@
 <!--Trimmer-->
 <string name="trimmer__deleting_old_messages">حذف الرسائل القديمة…</string>
 <string name="trimmer__old_messages_successfully_deleted">تم حذف الرسائل القديمة بنجاح</string>
+<string name="trimmer__old_messages_trim_incomplete">تعذر حذف جميع المحادثات. ربما تم حذف بعضها بالفعل.</string>
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">صورة الترحيب</string>
 <string name="recipient_preferences__muted_when_blocked">يتم كتم الصوت عند الحظر</string>

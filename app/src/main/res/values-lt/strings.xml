@@ -704,6 +704,7 @@
 <!--Trimmer-->
 <string name="trimmer__deleting_old_messages">Senų pranešimų ištrynimas…</string>
 <string name="trimmer__old_messages_successfully_deleted">Senos žinutės sėkmingai ištrintos</string>
+<string name="trimmer__old_messages_trim_incomplete">Nepavyko sutrumpinti visų pokalbių. Kai kurie iš jų galbūt jau buvo sutrumpinti.</string>
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">Sveikinimo paveikslėlis</string>
 <string name="recipient_preferences__muted_when_blocked">Išjungtas garsas, kai užblokuota</string>

@@ -676,6 +676,7 @@
   <!--Trimmer-->
   <string name="trimmer__deleting_old_messages">Vanhojen viestien poistaminen…</string>
   <string name="trimmer__old_messages_successfully_deleted">Vanhat viestit on poistettu onnistuneesti</string>
+  <string name="trimmer__old_messages_trim_incomplete">Kaikkia keskusteluja ei voitu lyhentää. Osa niistä on ehkä jo lyhennetty.</string>
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Tervetulokuva</string>
   <string name="recipient_preferences__muted_when_blocked">Mykistetty, kun estetty</string>

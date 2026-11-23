@@ -19,6 +19,7 @@ package org.jimvixx.smsecure.jobs;
 import android.content.Context;
 
 import org.jimvixx.smsecure.database.DatabaseFactory;
+import org.jimvixx.smsecure.database.MessageTrimmingDatabase;
 import org.jimvixx.smsecure.logging.Log;
 import org.jimvixx.smsecure.util.SMSecurePreferences;
 import org.whispersystems.jobqueue.Job;
@@ -50,7 +51,12 @@ public class TrimThreadJob extends Job {
     if (!trimmingEnabled)
       return;
 
-    DatabaseFactory.getThreadDatabase(context).trimThread(threadId, threadLengthLimit);
+    MessageTrimmingDatabase.TrimResult result =
+            DatabaseFactory.getThreadDatabase(context).trimThread(threadId, threadLengthLimit);
+    if (result.status == MessageTrimmingDatabase.Status.FAILED) {
+      Log.w(TAG, "Automatic message trimming failed for thread: " + threadId);
+      throw new IllegalStateException("Automatic message trimming failed");
+    }
   }
 
   @Override

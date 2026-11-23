@@ -742,6 +742,7 @@
     <!--Trimmer-->
     <string name="trimmer__deleting_old_messages">Deleting old messages…</string>
     <string name="trimmer__old_messages_successfully_deleted">Old messages successfully deleted</string>
+    <string name="trimmer__old_messages_trim_incomplete">Could not trim all conversations. Some may already have been trimmed.</string>
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Welcome image</string>
     <string name="recipient_preferences__muted_when_blocked">Muted when blocked</string>

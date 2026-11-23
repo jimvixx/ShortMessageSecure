@@ -662,6 +662,7 @@
   <!--Trimmer-->
   <string name="trimmer__deleting_old_messages">이전 메시지 삭제 중…</string>
   <string name="trimmer__old_messages_successfully_deleted">이전 메시지가 성공적으로 삭제되었습니다</string>
+  <string name="trimmer__old_messages_trim_incomplete">모든 대화를 삭제하지 못했습니다. 일부는 이미 삭제되었을 수 있습니다.</string>
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">환영 이미지</string>
   <string name="recipient_preferences__muted_when_blocked">차단 시 음소거됨</string>

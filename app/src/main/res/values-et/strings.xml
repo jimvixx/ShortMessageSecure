@@ -676,6 +676,7 @@
 <!--Trimmer-->
 <string name="trimmer__deleting_old_messages">Vanade sõnumite kustutamine…</string>
 <string name="trimmer__old_messages_successfully_deleted">Vanad sõnumid on edukalt kustutatud</string>
+<string name="trimmer__old_messages_trim_incomplete">Kõiki vestlusi ei õnnestunud kärpida. Mõned neist võivad olla juba kärbitud.</string>
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">Tervituspilt</string>
 <string name="recipient_preferences__muted_when_blocked">Blokeerimisel vaigistatud</string>

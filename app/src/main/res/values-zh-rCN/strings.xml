@@ -662,6 +662,7 @@
     <!--Trimmer-->
     <string name="trimmer__deleting_old_messages">正在删除旧消息……</string>
     <string name="trimmer__old_messages_successfully_deleted">旧消息已成功删除</string>
+    <string name="trimmer__old_messages_trim_incomplete">无法截断所有对话。部分对话可能已被截断。</string>
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">欢迎图片</string>
     <string name="recipient_preferences__muted_when_blocked">被屏蔽时静音</string>

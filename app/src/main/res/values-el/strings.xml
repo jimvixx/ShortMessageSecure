@@ -676,6 +676,7 @@
   <!--Trimmer-->
   <string name="trimmer__deleting_old_messages">Διαγραφή παλαιών μηνυμάτων…</string>
   <string name="trimmer__old_messages_successfully_deleted">Τα παλιά μηνύματα διαγράφηκαν με επιτυχία</string>
+  <string name="trimmer__old_messages_trim_incomplete">Δεν ήταν δυνατή η περικοπή όλων των συνομιλιών. Ορισμένες ενδέχεται να έχουν ήδη περικοπεί.</string>
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Εικόνα καλωσορίσματος</string>
   <string name="recipient_preferences__muted_when_blocked">Σίγαση κατά τον αποκλεισμό</string>

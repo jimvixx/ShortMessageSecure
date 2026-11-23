@@ -704,6 +704,7 @@
   <!--Trimmer-->
   <string name="trimmer__deleting_old_messages">Mazání starých zpráv…</string>
   <string name="trimmer__old_messages_successfully_deleted">Staré zprávy byly úspěšně smazány</string>
+  <string name="trimmer__old_messages_trim_incomplete">Nepodařilo se oříznout všechny konverzace. Některé již mohly být oříznuty.</string>
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Úvodní obrázek</string>
   <string name="recipient_preferences__muted_when_blocked">Ztlumeno při blokování</string>

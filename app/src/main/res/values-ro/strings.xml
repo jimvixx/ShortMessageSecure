@@ -690,6 +690,7 @@
   <!--Trimmer-->
   <string name="trimmer__deleting_old_messages">Ștergerea mesajelor vechi…</string>
   <string name="trimmer__old_messages_successfully_deleted">Mesajele vechi au fost șterse cu succes</string>
+  <string name="trimmer__old_messages_trim_incomplete">Nu s-au putut elimina toate conversațiile. Este posibil ca unele să fi fost deja eliminate.</string>
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagine de bun venit</string>
   <string name="recipient_preferences__muted_when_blocked">Silențios când este blocat</string>

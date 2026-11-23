@@ -249,60 +249,55 @@ public class ThreadDatabase extends Database {
     notifyConversationListListeners();
   }
 
-  public void trimAllThreads(int length, @NonNull ProgressListener listener) {
-    int threadCount;
-    int complete = 0;
-
-    Cursor cursor = this.getConversationList();
-    if (cursor == null) {
-      return;
-    }
-
-    try (cursor) {
-      threadCount = cursor.getCount();
-
+  @NonNull public TrimAllResult trimAllThreads(int length, @NonNull ProgressListener listener) {
+    List<Long> threadIds = new ArrayList<>();
+    SQLiteDatabase db = databaseHelper.getReadableDatabase();
+    try (Cursor cursor = db.query(TABLE_NAME, new String[]{ID}, null, null, null, null,
+            CONVERSATION_LIST_SORT_ORDER)) {
       while (cursor.moveToNext()) {
-        long threadId = cursor.getLong(cursor.getColumnIndexOrThrow(ID));
-        trimThread(threadId, length);
-
-        listener.onProgress(++complete, threadCount);
+        threadIds.add(cursor.getLong(cursor.getColumnIndexOrThrow(ID)));
       }
     }
+
+    int failed = 0;
+    int trimmed = 0;
+    int complete = 0;
+    for (long threadId : threadIds) {
+      MessageTrimmingDatabase.TrimResult result;
+      try {
+        result = trimThread(threadId, length);
+      } catch (RuntimeException exception) {
+        result = null;
+      }
+
+      if (result == null || result.status == MessageTrimmingDatabase.Status.FAILED) {
+        failed++;
+      } else if (result.status == MessageTrimmingDatabase.Status.TRIMMED) {
+        trimmed++;
+      }
+      listener.onProgress(++complete, threadIds.size());
+    }
+
+    return new TrimAllResult(threadIds.size(), trimmed, failed);
   }
 
-  public void trimThread(long threadId, int length) {
-    Log.w("ThreadDatabase", "Trimming thread: " + threadId + " to: " + length);
+  @NonNull public MessageTrimmingDatabase.TrimResult trimThread(long threadId, int length) {
+    return new MessageTrimmingDatabase(context, databaseHelper).trimThread(threadId, length);
+  }
 
-    if (length <= 0) {
-      return;
+  public static final class TrimAllResult {
+    public final int threadCount;
+    public final int trimmedThreadCount;
+    public final int failedThreadCount;
+
+    private TrimAllResult(int threadCount, int trimmedThreadCount, int failedThreadCount) {
+      this.threadCount = threadCount;
+      this.trimmedThreadCount = trimmedThreadCount;
+      this.failedThreadCount = failedThreadCount;
     }
 
-    Cursor cursor = new MessageDatabase(context, databaseHelper).getConversation(threadId);
-    if (cursor == null) {
-      return;
-    }
-
-    try (cursor) {
-      if (cursor.getCount() <= length) {
-        return;
-      }
-
-      Log.w("ThreadDatabase", "Cursor count is greater than length!");
-
-      if (!cursor.moveToPosition(length - 1)) {
-        return;
-      }
-
-      long cutoffDate = cursor.getLong(
-              cursor.getColumnIndexOrThrow(MessageColumns.NORMALIZED_DATE_RECEIVED)
-      );
-
-      Log.w("ThreadDatabase", "Cut off message date: " + cutoffDate);
-
-      new SmsDatabase(context, databaseHelper).deleteMessagesInThreadBeforeDate(threadId, cutoffDate);
-
-      update(threadId, false);
-      notifyConversationListeners(threadId);
+    public boolean isSuccessful() {
+      return failedThreadCount == 0;
     }
   }
 

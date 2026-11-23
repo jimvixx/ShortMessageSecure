@@ -704,6 +704,7 @@
   <!--Trimmer-->
   <string name="trimmer__deleting_old_messages">Izbris starih sporočil…</string>
   <string name="trimmer__old_messages_successfully_deleted">Stara sporočila so bila uspešno izbrisana</string>
+  <string name="trimmer__old_messages_trim_incomplete">Vseh pogovorov ni bilo mogoče skrajšati. Nekateri so morda že bili skrajšani.</string>
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Sliko dobrodošlice</string>
   <string name="recipient_preferences__muted_when_blocked">Zadušeno ob blokiranju</string>

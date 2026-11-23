@@ -690,6 +690,7 @@
     <!--Trimmer-->
     <string name="trimmer__deleting_old_messages">Eliminazione dei vecchi messaggi…</string>
     <string name="trimmer__old_messages_successfully_deleted">Messaggi precedenti eliminati con successo</string>
+    <string name="trimmer__old_messages_trim_incomplete">Impossibile eliminare tutti i messaggi delle conversazioni. Alcuni potrebbero essere già stati eliminati.</string>
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Immagine di benvenuto</string>
     <string name="recipient_preferences__muted_when_blocked">Silenzioso quando bloccato</string>

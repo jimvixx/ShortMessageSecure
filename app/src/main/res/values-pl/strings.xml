@@ -704,6 +704,7 @@
   <!--Trimmer-->
   <string name="trimmer__deleting_old_messages">Usuwanie starych wiadomości…</string>
   <string name="trimmer__old_messages_successfully_deleted">Stare wiadomości zostały pomyślnie usunięte</string>
+  <string name="trimmer__old_messages_trim_incomplete">Nie udało się skrócić wszystkich rozmów. Niektóre z nich mogły już zostać skrócone.</string>
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Obraz powitalny</string>
   <string name="recipient_preferences__muted_when_blocked">Wyciszone po zablokowaniu</string>

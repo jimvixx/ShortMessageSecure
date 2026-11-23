@@ -676,6 +676,7 @@
     <!--Trimmer-->
     <string name="trimmer__deleting_old_messages">Alte Nachrichten werden gelöscht …</string>
     <string name="trimmer__old_messages_successfully_deleted">Alte Nachrichten erfolgreich gelöscht</string>
+    <string name="trimmer__old_messages_trim_incomplete">Es konnten nicht alle Unterhaltungen gekürzt werden. Einige wurden möglicherweise bereits gekürzt.</string>
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Willkommensbild</string>
     <string name="recipient_preferences__muted_when_blocked">Stummgeschaltet, wenn blockiert</string>
