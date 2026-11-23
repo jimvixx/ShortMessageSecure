@@ -900,10 +900,11 @@ public class ConversationListFragment extends Fragment
         if (archiveLocal) {
           db.unarchiveConversation(threadId);
         } else {
-          db.archiveConversation(threadId);
           if (!read) {
-            db.setRead(threadId);
+            db.archiveConversationAndMarkReadForAllTransports(threadId);
             if (masterSecret != null) MessageNotifier.updateNotification(appContext, masterSecret);
+          } else {
+            db.archiveConversation(threadId);
           }
         }
       });
@@ -914,12 +915,8 @@ public class ConversationListFragment extends Fragment
                 if (archiveLocal) {
                   db.archiveConversation(threadId);
                 } else {
+                  // Undo archive only; the original per-message read snapshot is unavailable.
                   db.unarchiveConversation(threadId);
-                  if (!read) {
-                    db.setUnread(threadId);
-                    if (masterSecret != null)
-                      MessageNotifier.updateNotification(appContext, masterSecret);
-                  }
                 }
               }))
               .show();

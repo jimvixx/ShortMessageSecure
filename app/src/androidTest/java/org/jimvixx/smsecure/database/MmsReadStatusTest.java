@@ -107,6 +107,113 @@ public class MmsReadStatusTest {
     assertEquals(1, value(db, "SELECT read FROM mms WHERE _id = 7"));
     assertEquals(0, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
     assertEquals(1, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(1, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(9, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+  }
+
+  @Test public void swipeArchiveMarksSmsOnlyThreadReadAndUndoDoesNotRecreateUnreadState() {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    insertThread(db, 42, 0);
+    db.execSQL("UPDATE thread SET archived = 0 WHERE _id = 42");
+    insertSms(db, 7, 42, 0);
+
+    ThreadDatabase threads = new ThreadDatabase(context, helper);
+    threads.archiveConversationAndMarkReadForAllTransports(42);
+
+    assertEquals(1, value(db, "SELECT read FROM sms WHERE _id = 7"));
+    assertEquals(0, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+    assertEquals(1, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(1, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+
+    threads.unarchiveConversation(42);
+
+    assertEquals(1, value(db, "SELECT read FROM sms WHERE _id = 7"));
+    assertEquals(0, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+    assertEquals(1, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+  }
+
+  @Test public void swipeArchiveMarksMmsOnlyThreadReadAndUndoDoesNotRecreateUnreadState() {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    insertThread(db, 42, 0);
+    db.execSQL("UPDATE thread SET archived = 0 WHERE _id = 42");
+    insertMms(db, 7, 42, 0);
+
+    ThreadDatabase threads = new ThreadDatabase(context, helper);
+    threads.archiveConversationAndMarkReadForAllTransports(42);
+
+    assertEquals(1, value(db, "SELECT read FROM mms WHERE _id = 7"));
+    assertEquals(0, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+    assertEquals(1, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(1, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+
+    threads.unarchiveConversation(42);
+
+    assertEquals(1, value(db, "SELECT read FROM mms WHERE _id = 7"));
+    assertEquals(0, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+    assertEquals(1, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+  }
+
+  @Test public void swipeArchiveMarksMixedThreadReadAndUndoPreservesMessageReadFlags() {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    insertThread(db, 42, 0);
+    db.execSQL("UPDATE thread SET archived = 0 WHERE _id = 42");
+    insertSms(db, 7, 42, 0);
+    insertSms(db, 8, 42, 1);
+    insertMms(db, 7, 42, 0);
+    insertMms(db, 8, 42, 1);
+    assertEquals(2, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+
+    ThreadDatabase threads = new ThreadDatabase(context, helper);
+    threads.archiveConversationAndMarkReadForAllTransports(42);
+
+    assertEquals(0, value(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 42 AND read = 0"));
+    assertEquals(0, value(db, "SELECT COUNT(*) FROM mms WHERE thread_id = 42 AND read = 0"));
+    assertEquals(0, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+    assertEquals(1, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(1, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+
+    threads.unarchiveConversation(42);
+
+    assertEquals(0, value(db, "SELECT COUNT(*) FROM sms WHERE thread_id = 42 AND read = 0"));
+    assertEquals(0, value(db, "SELECT COUNT(*) FROM mms WHERE thread_id = 42 AND read = 0"));
+    assertEquals(0, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+    assertEquals(1, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+  }
+
+  @Test public void batchArchiveAndUndoDoNotChangeSmsOrMmsReadFlags() {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    insertThread(db, 42, 0);
+    db.execSQL("UPDATE thread SET archived = 0 WHERE _id = 42");
+    insertSms(db, 7, 42, 0);
+    insertMms(db, 8, 42, 0);
+
+    ThreadDatabase threads = new ThreadDatabase(context, helper);
+    threads.archiveConversation(42);
+
+    assertEquals(0, value(db, "SELECT read FROM sms WHERE _id = 7"));
+    assertEquals(0, value(db, "SELECT read FROM mms WHERE _id = 8"));
+    assertEquals(2, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+    assertEquals(0, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(1, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
+
+    threads.unarchiveConversation(42);
+
+    assertEquals(0, value(db, "SELECT read FROM sms WHERE _id = 7"));
+    assertEquals(0, value(db, "SELECT read FROM mms WHERE _id = 8"));
+    assertEquals(2, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
+    assertEquals(0, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(0, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
   }
 
   @Test public void markingMmsReadLeavesAnUnreadSmsAndThreadUnread() {
@@ -136,6 +243,8 @@ public class MmsReadStatusTest {
     assertEquals(1, value(db, "SELECT read FROM mms WHERE _id = 7"));
     assertEquals(0, new MessageDatabase(context, helper).getUnifiedUnreadCount(42));
     assertEquals(1, value(db, "SELECT read FROM thread WHERE _id = 42"));
+    assertEquals(1, value(db, "SELECT archived FROM thread WHERE _id = 42"));
+    assertEquals(9, value(db, "SELECT pinned_order FROM thread WHERE _id = 42"));
   }
 
   @Test public void setAllThreadsReadMarksSmsOnlyMmsOnlyAndMixedThreadsRead() {

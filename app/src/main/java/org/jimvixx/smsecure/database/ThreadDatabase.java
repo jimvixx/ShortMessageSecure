@@ -373,15 +373,19 @@ public class ThreadDatabase extends Database {
     SQLiteDatabase db = databaseHelper.getWritableDatabase();
     db.beginTransaction();
     try {
-      getSmsDatabaseForCurrentHelper().setMessagesRead(threadId);
-      getMmsDatabaseForCurrentHelper().setMessagesRead(db, threadId);
-      updateThreadReadState(db, threadId);
+      markMessagesReadForAllTransports(db, threadId);
       db.setTransactionSuccessful();
     } finally {
       db.endTransaction();
     }
     notifyConversationListeners(threadId);
     notifyConversationListListeners();
+  }
+
+  private void markMessagesReadForAllTransports(SQLiteDatabase db, long threadId) {
+    getSmsDatabaseForCurrentHelper().setMessagesRead(threadId);
+    getMmsDatabaseForCurrentHelper().setMessagesRead(db, threadId);
+    updateThreadReadState(db, threadId);
   }
 
   private void updateThreadReadState(SQLiteDatabase db, long threadId) {
@@ -715,6 +719,25 @@ public class ThreadDatabase extends Database {
     contentValues.put(PINNED_ORDER, 0);
 
     db.update(TABLE_NAME, contentValues, ID_WHERE, new String[]{threadId + ""});
+    notifyConversationListListeners();
+  }
+
+  public void archiveConversationAndMarkReadForAllTransports(long threadId) {
+    SQLiteDatabase db = databaseHelper.getWritableDatabase();
+    db.beginTransaction();
+    try {
+      ContentValues contentValues = new ContentValues(2);
+      contentValues.put(ARCHIVED, 1);
+      contentValues.put(PINNED_ORDER, 0);
+      db.update(TABLE_NAME, contentValues, ID_WHERE, new String[]{String.valueOf(threadId)});
+
+      markMessagesReadForAllTransports(db, threadId);
+      db.setTransactionSuccessful();
+    } finally {
+      db.endTransaction();
+    }
+
+    notifyConversationListeners(threadId);
     notifyConversationListListeners();
   }
 
