@@ -252,8 +252,8 @@ public class ConversationItem extends LinearLayout
 
       try (result) {
         clearImagePreviewViews();
-        renderMmsAttachmentRows(result.attachments, result.additionalAttachmentCount,
-                record.isOutgoing());
+        renderMmsAttachmentRows(record.getId(), result.attachments,
+                result.additionalAttachmentCount, record.isOutgoing());
         for (MmsImageThumbnailLoader.ImagePreview preview : result.previews) {
           Bitmap bitmap = preview.takeBitmap();
           addImagePreview(bitmap, false, record.getId(), preview.partId, preview.uniqueId);
@@ -336,6 +336,7 @@ public class ConversationItem extends LinearLayout
   }
 
   private void renderMmsAttachmentRows(
+          long mmsId,
           @NonNull List<MmsImageThumbnailLoader.AttachmentPreview> attachments,
           int additionalAttachmentCount,
           boolean outgoing) {
@@ -357,10 +358,24 @@ public class ConversationItem extends LinearLayout
       row.setOrientation(LinearLayout.HORIZONTAL);
       row.setGravity(android.view.Gravity.CENTER_VERTICAL);
       row.setPadding(dp(6), dp(5), dp(6), dp(5));
-      row.setClickable(false);
-      row.setFocusable(false);
+      boolean playable = attachment.kind == MmsImageThumbnailLoader.AttachmentKind.AUDIO &&
+              attachment.partId > 0 && attachment.uniqueId > 0 &&
+              MmsAudioPlaybackLoader.isSupportedAudioType(attachment.contentType);
+      row.setClickable(playable);
+      row.setFocusable(playable);
       row.setLongClickable(false);
-      row.setContentDescription(context.getString(R.string.conversation_item__mms_attachment_unavailable));
+      row.setContentDescription(context.getString(playable
+              ? R.string.MmsAudioPlayer__play_attachment
+              : R.string.conversation_item__mms_attachment_unavailable));
+      if (playable) {
+        row.setOnClickListener(view -> {
+          Intent intent = new Intent(context, MmsAudioPlayerActivity.class);
+          intent.putExtra(MmsAudioPlayerActivity.EXTRA_MMS_ID, mmsId);
+          intent.putExtra(MmsAudioPlayerActivity.EXTRA_PART_ID, attachment.partId);
+          intent.putExtra(MmsAudioPlayerActivity.EXTRA_UNIQUE_ID, attachment.uniqueId);
+          context.startActivity(intent);
+        });
+      }
 
       ImageView icon = new ImageView(context);
       icon.setImageResource(attachment.kind == MmsImageThumbnailLoader.AttachmentKind.AUDIO
@@ -432,7 +447,11 @@ public class ConversationItem extends LinearLayout
     if (attachment.sizeBytes > 0) {
       details.append(" · ").append(Formatter.formatFileSize(context, attachment.sizeBytes));
     }
-    details.append(" · ").append(context.getString(R.string.conversation_item__mms_attachment_unavailable));
+    int availabilityText = attachment.kind == MmsImageThumbnailLoader.AttachmentKind.AUDIO &&
+            MmsAudioPlaybackLoader.isSupportedAudioType(attachment.contentType)
+            ? R.string.MmsAudioPlayer__tap_to_play
+            : R.string.conversation_item__mms_attachment_unavailable;
+    details.append(" · ").append(context.getString(availabilityText));
     return details.toString();
   }
 

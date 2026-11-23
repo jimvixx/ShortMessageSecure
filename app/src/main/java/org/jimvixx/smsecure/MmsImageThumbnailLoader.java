@@ -163,7 +163,7 @@ public final class MmsImageThumbnailLoader {
     String safeName = safeDisplayName(part.name);
     long safeSize = part.dataSize > 0 && part.dataSize <= MAX_DISPLAYED_ATTACHMENT_BYTES
             ? part.dataSize : -1L;
-    return new AttachmentPreview(kind, safeName, mime, safeSize);
+    return new AttachmentPreview(kind, part.id, part.uniqueId, safeName, mime, safeSize);
   }
 
   @Nullable private static String normalizedMime(@Nullable String contentType) {
@@ -407,13 +407,18 @@ public final class MmsImageThumbnailLoader {
   /** Safe display-only metadata; deliberately contains no paths or attachment bytes. */
   public static final class AttachmentPreview {
     public final AttachmentKind kind;
+    public final long partId;
+    public final long uniqueId;
     @Nullable public final String name;
     @Nullable public final String contentType;
     public final long sizeBytes;
 
-    private AttachmentPreview(AttachmentKind kind, @Nullable String name,
+    private AttachmentPreview(AttachmentKind kind, long partId, long uniqueId,
+                              @Nullable String name,
                               @Nullable String contentType, long sizeBytes) {
       this.kind = kind;
+      this.partId = partId;
+      this.uniqueId = uniqueId;
       this.name = name;
       this.contentType = contentType;
       this.sizeBytes = sizeBytes;

@@ -269,15 +269,17 @@ public class MmsConversationUiSmokeTest {
       assertEquals(3, rows.getChildCount());
       assertTrue(rowText(rows.getChildAt(0)).contains("voice-note.mp3"));
       assertTrue(rowText(rows.getChildAt(0)).contains("audio/mpeg"));
+      assertTrue(rowText(rows.getChildAt(0)).contains("Tap to play"));
       assertTrue(rowText(rows.getChildAt(1)).contains("short-video.mp4"));
       assertTrue(rowText(rows.getChildAt(1)).contains("video/mp4"));
       assertTrue(rowText(rows.getChildAt(2)).contains("report.pdf"));
       assertFalse(rowText(rows.getChildAt(2)).contains("/private/key"));
       for (int i = 0; i < rows.getChildCount(); i++) {
         View row = rows.getChildAt(i);
-        assertFalse(row.isClickable());
+        assertEquals(i == 0, row.isClickable());
         assertFalse(row.isLongClickable());
-        assertTrue(row.getContentDescription().toString().contains("unavailable"));
+        assertTrue(row.getContentDescription().toString().contains(
+                i == 0 ? "Play audio attachment" : "unavailable"));
       }
       assertEquals(1, ((ViewGroup) incoming.findViewById(R.id.mms_image_previews)).getChildCount());
 
@@ -286,6 +288,9 @@ public class MmsConversationUiSmokeTest {
       LinearLayout outgoingRows = outgoing.findViewById(R.id.mms_attachment_rows);
       assertEquals(3, outgoingRows.getChildCount());
       assertTrue(rowText(outgoingRows.getChildAt(0)).contains("outgoing.ogg"));
+      assertTrue(outgoingRows.getChildAt(0).isClickable());
+      assertFalse(outgoingRows.getChildAt(1).isClickable());
+      assertFalse(outgoingRows.getChildAt(2).isClickable());
       assertTrue(rowText(outgoingRows.getChildAt(1)).contains("outgoing-video.3gp"));
       assertFalse(rowText(outgoingRows.getChildAt(2)).contains("../../private/key"));
 
@@ -370,9 +375,10 @@ public class MmsConversationUiSmokeTest {
       List<MmsImageThumbnailLoader.AttachmentPreview> attachments, int additionalCount)
       throws Exception {
     java.lang.reflect.Method method = ConversationItem.class.getDeclaredMethod(
-        "renderMmsAttachmentRows", List.class, int.class, boolean.class);
+        "renderMmsAttachmentRows", long.class, List.class, int.class, boolean.class);
     method.setAccessible(true);
-    method.invoke(item, attachments, additionalCount, item.getMessageRecord().isOutgoing());
+    method.invoke(item, item.getMessageRecord().getId(), attachments, additionalCount,
+        item.getMessageRecord().isOutgoing());
   }
 
   private String rowText(View row) {

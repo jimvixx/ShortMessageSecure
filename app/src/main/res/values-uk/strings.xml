@@ -478,17 +478,31 @@
     <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Отримано повідомлення, зашифроване за допомогою старої версії SMSecure, яка більше не підтримується. Попросіть відправника оновити програму до останньої версії та надіслати повідомлення ще раз.</string>
     <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Повідомлення обміну, яке ви отримали, надійшло з версії SMSecure, яка занадто застаріла для взаємодії з вашою версією. Ви повинні надіслати його вручну, щоб розпочати безпечну сесію. Натисніть, щоб надіслати повідомлення обміну ключами.</string>
     <string name="MessageRecord_updated_group">Оновлено групу.</string>
+    <!--MmsAudioPlayer-->
+    <string name="MmsAudioPlayer__complete">Відтворення завершено</string>
+    <string name="MmsAudioPlayer__loading">Аутентифікація аудіо…</string>
+    <string name="MmsAudioPlayer__pause">Пауза</string>
+    <string name="MmsAudioPlayer__paused">Призупинено</string>
+    <string name="MmsAudioPlayer__play">Відтворити</string>
+    <string name="MmsAudioPlayer__play_attachment">Відтворити аудіофайл у вкладенні</string>
+    <string name="MmsAudioPlayer__playing">Відтворення</string>
+    <string name="MmsAudioPlayer__ready">Аудіо готове.</string>
+    <string name="MmsAudioPlayer__tap_to_play">Натисніть, щоб відтворити</string>
+    <string name="MmsAudioPlayer__title">Аудіофайл у вкладенні</string>
+    <string name="MmsAudioPlayer__unavailable">Цей аудіофайл недоступний або не підтримується.</string>
     <!--MmsImageViewer-->
     <string name="MmsImageViewer__image_description">Зображення MMS</string>
     <string name="MmsImageViewer__open_image">Відкрити зображення у повноекранному режимі</string>
     <string name="MmsImageViewer__title">Зображення</string>
     <string name="MmsImageViewer__unavailable">Це зображення недоступне.</string>
-    <!--MuteDialog-->
-    <string name="MuteDialog_mute_notifications">Вимкнути сповіщення</string>
-    <!--Notification Channels-->
+    <!--MmsListener-->
     <string name="MmsListener_notification_text">SMSecure отримав MMS-повідомлення, але не може його відобразити або завантажити. Попросіть відправника натомість надіслати SMS.</string>
     <string name="MmsListener_notification_title">MMS не підтримується</string>
+    <!--MmsMessageRecord-->
     <string name="MmsMessageRecord_multimedia_message">Мультимедійне повідомлення</string>
+    <!--MuteDialog-->
+    <string name="MuteDialog_mute_notifications">Вимкнути сповіщення</string>
+    <!--NotificationChannel-->
     <string name="NotificationChannel_failures">Помилки</string>
     <string name="NotificationChannel_locked_status">Статус заблоковано</string>
     <string name="NotificationChannel_other">Інше</string>

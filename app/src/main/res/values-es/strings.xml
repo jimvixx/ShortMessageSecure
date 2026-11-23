@@ -466,17 +466,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Se ha recibido un mensaje cifrado con una versión antigua de SMSecure que ya no es compatible. Pide al remitente que actualice a la versión más reciente y vuelva a enviar el mensaje.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">El mensaje de intercambio que has recibido procede de una versión de SMSecure demasiado antigua para comunicarse con tu versión. Debes enviarlo manualmente para iniciar una sesión segura. Toca para enviar un mensaje de intercambio de claves.</string>
   <string name="MessageRecord_updated_group">Se ha actualizado el grupo.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Reproducción completada</string>
+  <string name="MmsAudioPlayer__loading">Autenticando el audio…</string>
+  <string name="MmsAudioPlayer__pause">Pausa</string>
+  <string name="MmsAudioPlayer__paused">En pausa</string>
+  <string name="MmsAudioPlayer__play">Reproducir</string>
+  <string name="MmsAudioPlayer__play_attachment">Reproducir archivo adjunto de audio</string>
+  <string name="MmsAudioPlayer__playing">Reproduciendo</string>
+  <string name="MmsAudioPlayer__ready">El audio está listo.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Pulsa para reproducir</string>
+  <string name="MmsAudioPlayer__title">Archivo de audio adjunto</string>
+  <string name="MmsAudioPlayer__unavailable">Este archivo adjunto de audio no está disponible o no es compatible.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">Imagen MMS</string>
   <string name="MmsImageViewer__open_image">Abrir imagen a pantalla completa</string>
   <string name="MmsImageViewer__title">Imagen</string>
   <string name="MmsImageViewer__unavailable">Esta imagen no está disponible.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Silenciar notificaciones</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">SMSecure ha recibido un mensaje MMS, pero no puede mostrarlo ni descargarlo. Pide al remitente que utilice SMS en su lugar.</string>
   <string name="MmsListener_notification_title">No se admite MMS</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Mensaje multimedia</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Silenciar notificaciones</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Fallos</string>
   <string name="NotificationChannel_locked_status">Estado bloqueado</string>
   <string name="NotificationChannel_other">Otros</string>

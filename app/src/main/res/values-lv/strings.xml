@@ -466,17 +466,31 @@
 <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Saņemta ziņa, kas šifrēta, izmantojot vecu SMSecure versiju, kura vairs netiek atbalstīta. Lūdzu, lūdziet sūtītājam atjaunināt programmu uz jaunāko versiju un nosūtīt ziņu atkārtoti.</string>
 <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Saņemtā apmaiņas ziņojuma avots ir pārāk novecojusi SMSecure versija, lai varētu sazināties ar jūsu versiju. Lai uzsāktu drošu sesiju, jums tā jānosūta manuāli. Pieskarieties, lai nosūtītu atslēgas apmaiņas ziņojumu.</string>
 <string name="MessageRecord_updated_group">Atjaunināta grupa.</string>
+<!--MmsAudioPlayer-->
+<string name="MmsAudioPlayer__complete">Atskaņošana pabeigta</string>
+<string name="MmsAudioPlayer__loading">Audio autentificēšana…</string>
+<string name="MmsAudioPlayer__pause">Pauze</string>
+<string name="MmsAudioPlayer__paused">Pauzēts</string>
+<string name="MmsAudioPlayer__play">Atskaņot</string>
+<string name="MmsAudioPlayer__play_attachment">Atskaņot audio pielikumu</string>
+<string name="MmsAudioPlayer__playing">Atskaņošana</string>
+<string name="MmsAudioPlayer__ready">Audio ir gatavs.</string>
+<string name="MmsAudioPlayer__tap_to_play">Pieskarieties, lai atskaņotu</string>
+<string name="MmsAudioPlayer__title">Audio pielikums</string>
+<string name="MmsAudioPlayer__unavailable">Šis audio pielikums nav pieejams vai netiek atbalstīts.</string>
 <!--MmsImageViewer-->
 <string name="MmsImageViewer__image_description">MMS attēls</string>
 <string name="MmsImageViewer__open_image">Atvērt attēlu pilnekrāna režīmā</string>
 <string name="MmsImageViewer__title">Attēls</string>
 <string name="MmsImageViewer__unavailable">Šis attēls nav pieejams.</string>
-<!--MuteDialog-->
-<string name="MuteDialog_mute_notifications">Aizslēgt paziņojumus</string>
-<!--Notification Channels-->
+<!--MmsListener-->
 <string name="MmsListener_notification_text">SMSecure ir saņēmis MMS ziņojumu, bet nevar to parādīt vai lejupielādēt. Lūdziet sūtītājam izmantot SMS.</string>
 <string name="MmsListener_notification_title">MMS netiek atbalstīts</string>
+<!--MmsMessageRecord-->
 <string name="MmsMessageRecord_multimedia_message">Multimediju ziņojums</string>
+<!--MuteDialog-->
+<string name="MuteDialog_mute_notifications">Aizslēgt paziņojumus</string>
+<!--NotificationChannel-->
 <string name="NotificationChannel_failures">Kļūdas</string>
 <string name="NotificationChannel_locked_status">Bloķēts statuss</string>
 <string name="NotificationChannel_other">Cits</string>

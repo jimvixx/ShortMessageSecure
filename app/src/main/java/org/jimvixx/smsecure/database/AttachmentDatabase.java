@@ -70,6 +70,20 @@ public final class AttachmentDatabase {
     return result;
   }
 
+  /** Returns path-free metadata for one identity-checked MMS part. */
+  @Nullable public PartMetadata getPartMetadata(long mmsId, long partId, long uniqueId) {
+    try (Cursor c = databaseHelper.getReadableDatabase().query("part",
+            new String[]{"_id", "mid", "seq", "ct", "unique_id", "name", "data_size"},
+            "mid = ? AND _id = ? AND unique_id = ?",
+            new String[]{String.valueOf(mmsId), String.valueOf(partId), String.valueOf(uniqueId)},
+            null, null, null)) {
+      if (!c.moveToFirst()) return null;
+      return new PartMetadata(c.getLong(0), c.getLong(1), c.getInt(2),
+              c.isNull(3) ? null : c.getString(3), c.isNull(4) ? 0L : c.getLong(4),
+              c.isNull(5) ? null : c.getString(5), c.isNull(6) ? -1L : c.getLong(6));
+    }
+  }
+
   /** Visits non-path attachment metadata without materializing all parts in memory. */
   public void forEachPartMetadataForMessage(long mmsId,
                                            @NonNull PartMetadataVisitor visitor) {

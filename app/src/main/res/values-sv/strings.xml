@@ -454,17 +454,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Du har fått ett meddelande som är krypterat med en gammal version av SMSecure som inte längre stöds. Be avsändaren att uppgradera till den senaste versionen och skicka meddelandet igen.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Det utbytesmeddelande du fick kom från en version av SMSecure som är för gammal för att kunna kommunicera med din version. Du måste skicka det manuellt för att starta en säker session. Tryck för att skicka ett nyckelutbytesmeddelande.</string>
   <string name="MessageRecord_updated_group">Gruppen har uppdaterats.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Uppspelning avslutad</string>
+  <string name="MmsAudioPlayer__loading">Autentiserar ljud…</string>
+  <string name="MmsAudioPlayer__pause">Paus</string>
+  <string name="MmsAudioPlayer__paused">Pausad</string>
+  <string name="MmsAudioPlayer__play">Spela upp</string>
+  <string name="MmsAudioPlayer__play_attachment">Spela upp ljudbilaga</string>
+  <string name="MmsAudioPlayer__playing">Spelar</string>
+  <string name="MmsAudioPlayer__ready">Ljudet är klart.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Tryck för att spela upp</string>
+  <string name="MmsAudioPlayer__title">Ljudbilaga</string>
+  <string name="MmsAudioPlayer__unavailable">Denna ljudbilaga är inte tillgänglig eller stöds inte.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">MMS-bild</string>
   <string name="MmsImageViewer__open_image">Öppna bilden i helskärmsläge</string>
   <string name="MmsImageViewer__title">Bild</string>
   <string name="MmsImageViewer__unavailable">Den här bilden är inte tillgänglig.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Stäng av aviseringar</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">SMSecure har tagit emot ett MMS-meddelande men kan inte visa eller ladda ner det. Be avsändaren att använda SMS istället.</string>
   <string name="MmsListener_notification_title">MMS stöds inte</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Multimediameddelande</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Stäng av aviseringar</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Fel</string>
   <string name="NotificationChannel_locked_status">Låst status</string>
   <string name="NotificationChannel_other">Övrigt</string>

@@ -454,17 +454,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Er is een bericht ontvangen dat is versleuteld met een oude versie van SMSecure die niet langer wordt ondersteund. Vraag de afzender om te upgraden naar de meest recente versie en het bericht opnieuw te verzenden.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Het uitwisselingsbericht dat u hebt ontvangen, is afkomstig van een versie van SMSecure die te verouderd is om met uw versie te communiceren. U moet het handmatig verzenden om een beveiligde sessie te starten. Tik om een sleuteluitwisselingsbericht te verzenden.</string>
   <string name="MessageRecord_updated_group">De groep is bijgewerkt.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Afspelen voltooid</string>
+  <string name="MmsAudioPlayer__loading">Audio wordt geverifieerd…</string>
+  <string name="MmsAudioPlayer__pause">Pauze</string>
+  <string name="MmsAudioPlayer__paused">Gepauzeerd</string>
+  <string name="MmsAudioPlayer__play">Afspelen</string>
+  <string name="MmsAudioPlayer__play_attachment">Audiobijlage afspelen</string>
+  <string name="MmsAudioPlayer__playing">Afspelen</string>
+  <string name="MmsAudioPlayer__ready">De audio is gereed.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Tik om af te spelen</string>
+  <string name="MmsAudioPlayer__title">Audiobijlage</string>
+  <string name="MmsAudioPlayer__unavailable">Deze audiobijlage is niet beschikbaar of wordt niet ondersteund.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">MMS-afbeelding</string>
   <string name="MmsImageViewer__open_image">Afbeelding op volledig scherm openen</string>
   <string name="MmsImageViewer__title">Afbeelding</string>
   <string name="MmsImageViewer__unavailable">Deze afbeelding is niet beschikbaar.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Meldingen dempen</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">SMSecure heeft een MMS-bericht ontvangen, maar kan dit niet weergeven of downloaden. Vraag de afzender om in plaats daarvan een SMS te sturen.</string>
   <string name="MmsListener_notification_title">MMS wordt niet ondersteund</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Multimediabericht</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Meldingen dempen</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Storingen</string>
   <string name="NotificationChannel_locked_status">Vergrendelde status</string>
   <string name="NotificationChannel_other">Overig</string>

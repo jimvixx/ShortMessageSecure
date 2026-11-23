@@ -162,6 +162,15 @@
                 android:value=".ConversationActivity" />
         </activity>
         <activity
+            android:name=".MmsAudioPlayerActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ConversationActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".ConversationActivity" />
+        </activity>
+        <activity
             android:name=".ConversationPopupActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:excludeFromRecents="true"

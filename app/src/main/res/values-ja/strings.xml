@@ -442,17 +442,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">サポートが終了した旧バージョンの SMSecure を使用して暗号化されたメッセージを受信しました。送信者に最新バージョンへのアップグレードを依頼し、メッセージを再送信するようお願いしてください。</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">受信した交換メッセージは、お使いのバージョンと通信できないほど古いバージョンのSMSecureから送信されたものです。セキュアセッションを開始するには、手動で送信する必要があります。タップして鍵交換メッセージを送信してください。</string>
   <string name="MessageRecord_updated_group">グループを更新しました。</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">再生完了</string>
+  <string name="MmsAudioPlayer__loading">オーディオの認証中…</string>
+  <string name="MmsAudioPlayer__pause">一時停止</string>
+  <string name="MmsAudioPlayer__paused">一時停止中</string>
+  <string name="MmsAudioPlayer__play">再生</string>
+  <string name="MmsAudioPlayer__play_attachment">音声添付ファイルを再生</string>
+  <string name="MmsAudioPlayer__playing">再生中</string>
+  <string name="MmsAudioPlayer__ready">オーディオの準備が整いました。</string>
+  <string name="MmsAudioPlayer__tap_to_play">タップして再生</string>
+  <string name="MmsAudioPlayer__title">音声ファイルの添付</string>
+  <string name="MmsAudioPlayer__unavailable">この音声添付ファイルは利用できないか、サポートされていません。</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">MMS画像</string>
   <string name="MmsImageViewer__open_image">画像を全画面表示する</string>
   <string name="MmsImageViewer__title">画像</string>
   <string name="MmsImageViewer__unavailable">この画像は利用できません。</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">通知をミュート</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">SMSecureはMMSメッセージを受信しましたが、表示またはダウンロードできません。送信者にSMSの使用を依頼してください。</string>
   <string name="MmsListener_notification_title">MMSはサポートされていません</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">マルチメディアメッセージ</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">通知をミュート</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">失敗</string>
   <string name="NotificationChannel_locked_status">ロック状態</string>
   <string name="NotificationChannel_other">その他</string>

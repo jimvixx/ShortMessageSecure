@@ -454,17 +454,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Olyan SMSecure régi verziójával titkosított üzenetet kapott, amelyet már nem támogatunk. Kérje meg a feladót, hogy frissítsen a legújabb verzióra, és küldje el újra az üzenetet.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">A kapott üzenet egy olyan SMSecure verzióból származik, amely túl elavult ahhoz, hogy kommunikáljon az Ön verziójával. A biztonságos munkamenet elindításához manuálisan kell elküldenie. Érintse meg a gombot a kulcscsere-üzenet elküldéséhez.</string>
   <string name="MessageRecord_updated_group">A csoport frissítve.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Lejátszás befejeződött</string>
+  <string name="MmsAudioPlayer__loading">Hang hitelesítése…</string>
+  <string name="MmsAudioPlayer__pause">Szünet</string>
+  <string name="MmsAudioPlayer__paused">Szüneteltetve</string>
+  <string name="MmsAudioPlayer__play">Lejátszás</string>
+  <string name="MmsAudioPlayer__play_attachment">Hangmelléklet lejátszása</string>
+  <string name="MmsAudioPlayer__playing">Lejátszás</string>
+  <string name="MmsAudioPlayer__ready">Az audio készen áll.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Érintse meg a lejátszáshoz</string>
+  <string name="MmsAudioPlayer__title">Hangfájl melléklet</string>
+  <string name="MmsAudioPlayer__unavailable">Ez az audio-melléklet nem érhető el vagy nem támogatott.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">MMS-kép</string>
   <string name="MmsImageViewer__open_image">Kép megnyitása teljes képernyős módban</string>
   <string name="MmsImageViewer__title">Kép</string>
   <string name="MmsImageViewer__unavailable">Ez a kép nem érhető el.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Értesítések némítása</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">SMSecure MMS-üzenetet kapott, de azt nem tudja megjeleníteni vagy letölteni. Kérje meg a feladót, hogy inkább SMS-t használjon.</string>
   <string name="MmsListener_notification_title">Az MMS nem támogatott</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Multimédiás üzenet</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Értesítések némítása</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Hibák</string>
   <string name="NotificationChannel_locked_status">Zárt állapot</string>
   <string name="NotificationChannel_other">Egyéb</string>

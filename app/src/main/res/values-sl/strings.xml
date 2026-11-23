@@ -478,17 +478,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Prejeli ste sporočilo, šifrirano s starejšo različico SMSecure, ki ni več podprta. Prosimo, da pošiljatelja zaprosite, naj posodobi na najnovejšo različico in sporočilo ponovno pošlje.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Sporočilo za izmenjavo, ki ste ga prejeli, izvira iz različice programa SMSecure, ki je preveč zastarela za komunikacijo z vašo različico. Za začetek varne seje ga morate poslati ročno. Tapnite, da pošljete sporočilo za izmenjavo ključev.</string>
   <string name="MessageRecord_updated_group">Posodobljena skupina.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Predvajanje je končano</string>
+  <string name="MmsAudioPlayer__loading">Preverjanje pristnosti avdio datoteke…</string>
+  <string name="MmsAudioPlayer__pause">Pavza</string>
+  <string name="MmsAudioPlayer__paused">Zaustavljeno</string>
+  <string name="MmsAudioPlayer__play">Predvajaj</string>
+  <string name="MmsAudioPlayer__play_attachment">Predvajaj zvočno prilogo</string>
+  <string name="MmsAudioPlayer__playing">Predvajanje</string>
+  <string name="MmsAudioPlayer__ready">Zvok je pripravljen.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Tapnite za predvajanje</string>
+  <string name="MmsAudioPlayer__title">Zvočna priloga</string>
+  <string name="MmsAudioPlayer__unavailable">Ta zvočna priloga ni na voljo ali ni podprta.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">slika MMS</string>
   <string name="MmsImageViewer__open_image">Odpri sliko v polnem zaslonu</string>
   <string name="MmsImageViewer__title">Slika</string>
   <string name="MmsImageViewer__unavailable">Ta slika ni na voljo.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Utišaj obvestila</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">SMSecure je prejel sporočilo MMS, vendar ga ne more prikazati ali prenesti. Prosite pošiljatelja, naj namesto tega uporabi SMS.</string>
   <string name="MmsListener_notification_title">MMS ni podprt</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Multimedijsko sporočilo</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Utišaj obvestila</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Napake</string>
   <string name="NotificationChannel_locked_status">Zaklenjen status</string>
   <string name="NotificationChannel_other">Drugo</string>

@@ -478,17 +478,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Byla přijata zpráva zašifrovaná pomocí staré verze SMSecure, která již není podporována. Požádejte odesílatele, aby aktualizoval na nejnovější verzi a zprávu odeslal znovu.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Zpráva o výměně, kterou jste obdrželi, pochází z verze aplikace SMSecure, která je příliš zastaralá na to, aby mohla komunikovat s vaší verzí. Abyste mohli zahájit zabezpečenou relaci, musíte ji odeslat ručně. Klepnutím odešlete zprávu o výměně klíčů.</string>
   <string name="MessageRecord_updated_group">Skupina byla aktualizována.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Přehrávání dokončeno</string>
+  <string name="MmsAudioPlayer__loading">Ověřování zvuku…</string>
+  <string name="MmsAudioPlayer__pause">Pozastavit</string>
+  <string name="MmsAudioPlayer__paused">Pozastaveno</string>
+  <string name="MmsAudioPlayer__play">Přehrát</string>
+  <string name="MmsAudioPlayer__play_attachment">Přehrát zvukovou přílohu</string>
+  <string name="MmsAudioPlayer__playing">Přehrávání</string>
+  <string name="MmsAudioPlayer__ready">Zvuk je připraven.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Klepnutím spustíte přehrávání</string>
+  <string name="MmsAudioPlayer__title">Zvuková příloha</string>
+  <string name="MmsAudioPlayer__unavailable">Tato zvuková příloha není k dispozici nebo není podporována.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">Obrázek MMS</string>
   <string name="MmsImageViewer__open_image">Otevřít obrázek na celou obrazovku</string>
   <string name="MmsImageViewer__title">Obrázek</string>
   <string name="MmsImageViewer__unavailable">Tento obrázek není k dispozici.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Ztlumit oznámení</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">Aplikace SMSecure obdržela zprávu MMS, ale nemůže ji zobrazit ani stáhnout. Požádejte odesílatele, aby místo toho použil SMS.</string>
   <string name="MmsListener_notification_title">MMS není podporováno</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Multimediální zpráva</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Ztlumit oznámení</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Selhání</string>
   <string name="NotificationChannel_locked_status">Stav uzamčení</string>
   <string name="NotificationChannel_other">Ostatní</string>

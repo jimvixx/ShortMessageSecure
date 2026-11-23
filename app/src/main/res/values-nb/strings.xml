@@ -454,17 +454,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Du har mottatt en melding kryptert med en gammel versjon av SMSecure som ikke lenger støttes. Be avsenderen om å oppgradere til den nyeste versjonen og sende meldingen på nytt.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Meldingen du mottok, kom fra en versjon av SMSecure som er for utdatert til å kommunisere med din versjon. Du må sende den manuelt for å starte en sikker økt. Trykk for å sende en nøkkelutvekslingsmelding.</string>
   <string name="MessageRecord_updated_group">Oppdaterte gruppen.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Avspilling fullført</string>
+  <string name="MmsAudioPlayer__loading">Autentiserer lyd…</string>
+  <string name="MmsAudioPlayer__pause">Pause</string>
+  <string name="MmsAudioPlayer__paused">Pauset</string>
+  <string name="MmsAudioPlayer__play">Spill av</string>
+  <string name="MmsAudioPlayer__play_attachment">Spill av lydvedlegg</string>
+  <string name="MmsAudioPlayer__playing">Spiller av</string>
+  <string name="MmsAudioPlayer__ready">Lyden er klar.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Trykk for å spille av</string>
+  <string name="MmsAudioPlayer__title">Lydvedlegg</string>
+  <string name="MmsAudioPlayer__unavailable">Dette lydvedlegget er utilgjengelig eller støttes ikke.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">MMS-bilde</string>
   <string name="MmsImageViewer__open_image">Åpne bildet i fullskjerm</string>
   <string name="MmsImageViewer__title">Bilde</string>
   <string name="MmsImageViewer__unavailable">Dette bildet er ikke tilgjengelig.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Demp varsler</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">SMSecure har mottatt en MMS-melding, men kan ikke vise eller laste den ned. Be avsenderen om å bruke SMS i stedet.</string>
   <string name="MmsListener_notification_title">MMS støttes ikke</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Multimediamelding</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Demp varsler</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Feil</string>
   <string name="NotificationChannel_locked_status">Låst status</string>
   <string name="NotificationChannel_other">Annet</string>

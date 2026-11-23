@@ -454,17 +454,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Vastaanotit viestin, joka on salattu vanhalla SMSecure-versiolla, jota ei enää tueta. Pyydä lähettäjää päivittämään uusimpaan versioon ja lähettämään viesti uudelleen.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Vastaanottamasi viestin lähettäjä on liian vanha versio SMSecure-sovelluksesta, jotta se voisi kommunikoida sinun versiosi kanssa. Sinun on lähetettävä se manuaalisesti, jotta suojattu istunto voidaan aloittaa. Napauta lähettääksesi avainvaihtoviestin.</string>
   <string name="MessageRecord_updated_group">Ryhmä päivitetty.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Toisto valmis</string>
+  <string name="MmsAudioPlayer__loading">Äänen todentaminen…</string>
+  <string name="MmsAudioPlayer__pause">Tauko</string>
+  <string name="MmsAudioPlayer__paused">Keskeytetty</string>
+  <string name="MmsAudioPlayer__play">Toista</string>
+  <string name="MmsAudioPlayer__play_attachment">Toista ääniliite</string>
+  <string name="MmsAudioPlayer__playing">Toistetaan</string>
+  <string name="MmsAudioPlayer__ready">Ääni on valmis.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Napauta toistaaksesi</string>
+  <string name="MmsAudioPlayer__title">Ääniliite</string>
+  <string name="MmsAudioPlayer__unavailable">Tätä ääniliitettä ei ole saatavilla tai sitä ei tueta.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">MMS-kuva</string>
   <string name="MmsImageViewer__open_image">Avaa kuva koko näytön tilassa</string>
   <string name="MmsImageViewer__title">Kuva</string>
   <string name="MmsImageViewer__unavailable">Tätä kuvaa ei ole saatavilla.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Mykistä ilmoitukset</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">SMSecure on vastaanottanut MMS-viestin, mutta ei voi näyttää tai ladata sitä. Pyydä lähettäjää käyttämään sen sijaan SMS-viestejä.</string>
   <string name="MmsListener_notification_title">MMS-viestejä ei tueta</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Multimediaviesti</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Mykistä ilmoitukset</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Virheet</string>
   <string name="NotificationChannel_locked_status">Lukittu tila</string>
   <string name="NotificationChannel_other">Muu</string>

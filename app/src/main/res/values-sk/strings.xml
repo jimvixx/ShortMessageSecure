@@ -478,17 +478,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Prijali ste správu zašifrovanú pomocou starej verzie SMSecure, ktorá už nie je podporovaná. Požiadajte odosielateľa, aby aktualizoval na najnovšiu verziu a správu poslal znovu.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Správa o výmene, ktorú ste dostali, pochádza z verzie SMSecure, ktorá je príliš zastaraná na komunikáciu s vašou verziou. Musíte ju odoslať ručne, aby ste mohli začať zabezpečenú reláciu. Ťuknite na tlačidlo, aby ste odoslali správu o výmene kľúčov.</string>
   <string name="MessageRecord_updated_group">Skupina bola aktualizovaná.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Prehrávanie dokončené</string>
+  <string name="MmsAudioPlayer__loading">Overovanie zvuku…</string>
+  <string name="MmsAudioPlayer__pause">Pozastaviť</string>
+  <string name="MmsAudioPlayer__paused">Pozastavené</string>
+  <string name="MmsAudioPlayer__play">Prehrať</string>
+  <string name="MmsAudioPlayer__play_attachment">Prehrať zvukovú prílohu</string>
+  <string name="MmsAudioPlayer__playing">Prehrať</string>
+  <string name="MmsAudioPlayer__ready">Zvuk je pripravený.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Kliknite na prehrávanie</string>
+  <string name="MmsAudioPlayer__title">Zvuková príloha</string>
+  <string name="MmsAudioPlayer__unavailable">Táto zvuková príloha nie je k dispozícii alebo nie je podporovaná.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">Obrázok MMS</string>
   <string name="MmsImageViewer__open_image">Otvoriť obrázok na celej obrazovke</string>
   <string name="MmsImageViewer__title">Obrázok</string>
   <string name="MmsImageViewer__unavailable">Tento obrázok nie je k dispozícii.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Stlmiť upozornenia</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">Aplikácia SMSecure prijala správu MMS, ale nemôže ju zobraziť ani stiahnuť. Požiadajte odosielateľa, aby namiesto toho použil SMS.</string>
   <string name="MmsListener_notification_title">MMS nie je podporované</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Multimediálna správa</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Stlmiť upozornenia</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Zlyhania</string>
   <string name="NotificationChannel_locked_status">Stav uzamknutia</string>
   <string name="NotificationChannel_other">Iné</string>

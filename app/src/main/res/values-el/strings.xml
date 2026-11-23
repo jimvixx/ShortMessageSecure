@@ -454,17 +454,31 @@
   <string name="MessageRecord_message_encrypted_with_a_legacy_protocol_version_that_is_no_longer_supported">Λάβατε ένα μήνυμα κρυπτογραφημένο με μια παλιά έκδοση του SMSecure που δεν υποστηρίζεται πλέον. Ζητήστε από τον αποστολέα να ενημερώσει την εφαρμογή στην πιο πρόσφατη έκδοση και να στείλει ξανά το μήνυμα.</string>
   <string name="MessageRecord_the_exchange_message_you_got_came_from_a_version_of_smsecure_that_is_too_outdated">Το μήνυμα ανταλλαγής που λάβατε προήλθε από μια έκδοση του SMSecure που είναι πολύ παλιά για να επικοινωνήσει με τη δική σας έκδοση. Πρέπει να το στείλετε χειροκίνητα για να ξεκινήσετε μια ασφαλή συνεδρία. Πατήστε για να στείλετε ένα μήνυμα ανταλλαγής κλειδιών.</string>
   <string name="MessageRecord_updated_group">Ενημέρωση της ομάδας.</string>
+  <!--MmsAudioPlayer-->
+  <string name="MmsAudioPlayer__complete">Η αναπαραγωγή ολοκληρώθηκε</string>
+  <string name="MmsAudioPlayer__loading">Πιστοποίηση ήχου…</string>
+  <string name="MmsAudioPlayer__pause">Παύση</string>
+  <string name="MmsAudioPlayer__paused">Σε παύση</string>
+  <string name="MmsAudioPlayer__play">Αναπαραγωγή</string>
+  <string name="MmsAudioPlayer__play_attachment">Αναπαραγωγή συνημμένου ήχου</string>
+  <string name="MmsAudioPlayer__playing">Αναπαραγωγή</string>
+  <string name="MmsAudioPlayer__ready">Ο ήχος είναι έτοιμος.</string>
+  <string name="MmsAudioPlayer__tap_to_play">Πατήστε για αναπαραγωγή</string>
+  <string name="MmsAudioPlayer__title">Συνημμένο αρχείο ήχου</string>
+  <string name="MmsAudioPlayer__unavailable">Αυτό το συνημμένο αρχείο ήχου δεν είναι διαθέσιμο ή δεν υποστηρίζεται.</string>
   <!--MmsImageViewer-->
   <string name="MmsImageViewer__image_description">Εικόνα MMS</string>
   <string name="MmsImageViewer__open_image">Άνοιγμα εικόνας σε πλήρη οθόνη</string>
   <string name="MmsImageViewer__title">Εικόνα</string>
   <string name="MmsImageViewer__unavailable">Αυτή η εικόνα δεν είναι διαθέσιμη.</string>
-  <!--MuteDialog-->
-  <string name="MuteDialog_mute_notifications">Σίγαση ειδοποιήσεων</string>
-  <!--Notification Channels-->
+  <!--MmsListener-->
   <string name="MmsListener_notification_text">Το SMSecure έλαβε ένα μήνυμα MMS, αλλά δεν μπορεί να το εμφανίσει ή να το κατεβάσει. Ζητήστε από τον αποστολέα να χρησιμοποιήσει SMS αντ’ αυτού.</string>
   <string name="MmsListener_notification_title">Το MMS δεν υποστηρίζεται</string>
+  <!--MmsMessageRecord-->
   <string name="MmsMessageRecord_multimedia_message">Μήνυμα πολυμέσων</string>
+  <!--MuteDialog-->
+  <string name="MuteDialog_mute_notifications">Σίγαση ειδοποιήσεων</string>
+  <!--NotificationChannel-->
   <string name="NotificationChannel_failures">Αποτυχίες</string>
   <string name="NotificationChannel_locked_status">Κατάσταση κλειδώματος</string>
   <string name="NotificationChannel_other">Άλλο</string>
