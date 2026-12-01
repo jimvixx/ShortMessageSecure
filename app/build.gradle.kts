@@ -238,9 +238,9 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.assertj:assertj-core:3.27.7")
-    testImplementation("org.mockito:mockito-core:5.24.0")
+    testImplementation("org.mockito:mockito-core:5.25.0")
 
-    add(mockitoAgent.name, "org.mockito:mockito-core:5.24.0")
+    add(mockitoAgent.name, "org.mockito:mockito-core:5.25.0")
 
     annotationProcessor("com.github.bumptech.glide:compiler:5.0.10")
     annotationProcessor("com.squareup.dagger:dagger-compiler:1.2.5")
