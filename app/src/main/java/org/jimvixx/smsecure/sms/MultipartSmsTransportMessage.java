@@ -51,6 +51,13 @@ public class MultipartSmsTransportMessage {
       this.decodedMessage =
               Base64.decodeWithoutPadding(message.getMessageBody().substring(WirePrefix.PREFIX_SIZE));
 
+      // The version and index are read for all transports, including version zero.
+      if (decodedMessage.length < 2) throw new IOException("Truncated message header");
+      // Only modern multipart messages have a separate identifier byte.
+      if (!isDeprecatedTransport() && getMultipartCount() > 1 && decodedMessage.length < 3) {
+        throw new IOException("Truncated multipart message header");
+      }
+
       redecodeWirePrefix(-1);
     } catch (IllegalArgumentException e) {
       throw new IOException(e);
