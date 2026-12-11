@@ -975,7 +975,7 @@ python3 l10n_sync.py unused-keys   --res app/src/main/res   --project-root .   -
 ### Options
 
 * `--res` — path to Android `res/` directory
-* `--project-root` — project root for usage scan (default: current working directory)
+* `--project-root` — project root for usage scan (default: Git checkout containing `--res`, or current working directory outside Git). An explicit root must match the resource checkout.
 * `--apply` — enable actual deletion in interactive mode
 * `--yes` — skip final delete confirmation after action `delete`
 * `--interactive` — interactive mode (default)
@@ -1036,7 +1036,7 @@ python3 l10n_sync.py remove-key   --res app/src/main/res   --project-root .   --
 ### Options
 
 * `--res` — path to Android `res/` directory
-* `--project-root` — project root for usage scan (default: current working directory)
+* `--project-root` — project root for usage scan (default: Git checkout containing `--res`, or current working directory outside Git). An explicit root must match the resource checkout.
 * `--apply` — apply changes
 * `--force` — allow deletion even if usage exists
 * `--interactive` — interactive mode (default)
@@ -1165,3 +1165,64 @@ Best results are achieved when combining:
 * DeepL context (automatically handled by `translate`)
 
 This results in near production-quality automatic translations.
+
+## Resource command path safety
+
+The `remove-key` and `unused-keys` commands resolve the usage-scan
+root independently of the current working directory for Git projects.
+
+### Project root resolution
+
+- Inside Git, the checkout root is derived from `--res`.
+- Linked Git worktrees are treated as independent checkouts.
+- An explicit `--project-root` must match the resolved checkout root.
+- A parent checkout is not accepted as the root of a nested worktree.
+- Outside Git, the explicit project root or current working directory
+  must contain the resource directory.
+- Invalid project paths are rejected with exit code 2.
+- `--force` does not bypass path validation.
+
+### Symbolic link protection
+
+Both commands reject symbolic links, including broken links, in
+`values*` directories and `strings*.xml` files.
+
+Resource paths are checked before usage scanning, interactive
+confirmation, or XML modification.
+
+### Usage validation
+
+`unused-keys` refreshes usage information when presenting a candidate
+and again after deletion confirmation.
+
+If new strict usages are detected, deletion is skipped.
+Resource file paths are also refreshed before deletion.
+
+Non-interactive `unused-keys` remains list-only.
+
+### Exit codes
+
+For `remove-key`:
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Normal completion |
+| 1 | At least one resource deletion was refused due to existing usage |
+| 2 | Invalid arguments or unsafe resource paths detected during validation |
+
+In loop mode, a nonzero result is retained even if subsequent
+resource operations succeed.
+
+### Limitations
+
+Usage detection remains best-effort.
+
+Operation locks coordinate cooperating localization commands.
+They do not prevent external editors or other processes from
+modifying source files or resource paths.
+
+Repeated validation reduces but does not eliminate TOCTOU races.
+Interactive `remove-key` does not perform an additional usage scan
+after confirmation.
+
+The resource path checks are not a filesystem security sandbox.

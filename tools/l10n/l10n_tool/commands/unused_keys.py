@@ -34,6 +34,8 @@ from typing import Dict, List, Tuple
 import sys
 
 from l10n_tool.commands._resource_ops import (
+    resolve_resource_project_root,
+    iter_strings_xml,
     load_base_keys,
     group_candidates_by_key,
     scan_usage_with_context,
@@ -102,7 +104,6 @@ def _prompt_action() -> str | None:
 @operation_locked
 def command(args) -> int:
     res_dir = Path(args.res).resolve()
-    project_root = Path(args.project_root).resolve() if args.project_root else Path.cwd().resolve()
 
     base_strings_xml = res_dir / "values" / "strings.xml"
 
@@ -111,6 +112,17 @@ def command(args) -> int:
         return 2
     if not base_strings_xml.exists():
         print(f"[unused-keys] ERROR: base file not found: {base_strings_xml}", file=sys.stderr)
+        return 2
+
+    try:
+        project_root = resolve_resource_project_root(
+            res_dir, args.project_root,
+        )
+
+        # Validate all locale paths before scanning or modifying XML.
+        iter_strings_xml(res_dir)
+    except ValueError as exc:
+        print(f"[unused-keys] ERROR: {exc}", file=sys.stderr)
         return 2
 
     print(f"[unused-keys] project_root = {project_root}")
@@ -176,7 +188,7 @@ def command(args) -> int:
     while idx < len(candidates):
         key = candidates[idx]
         kinds = ", ".join(base_by_name.get(key, []))
-        r = scan_cache.get(key) or scan_usage_with_context(project_root, key)
+        r = scan_usage_with_context(project_root, key)
 
         print()
         print("=" * 72)
@@ -233,6 +245,38 @@ def command(args) -> int:
                         skipped += 1
                         idx += 1
                         continue
+                # Recheck usages after confirmation, immediately
+                # before modifying resource files.
+                fresh = scan_usage_with_context(project_root, key)
+
+                if fresh.strict_files:
+                    print(
+                        "[unused-keys] WARNING: strict usages appeared "
+                        "before deletion. Skipping."
+                    )
+                    _print_examples(
+                        "[unused-keys] Strict examples:",
+                        fresh.examples_strict,
+                    )
+                    skipped += 1
+                    idx += 1
+                    continue
+
+                # Refresh resource paths and validate symlink safety.
+                try:
+                    key_hits = find_key_hits(res_dir, key)
+                except ValueError as exc:
+                    print(
+                        f"[unused-keys] ERROR: {exc}",
+                        file=sys.stderr,
+                    )
+                    return 2
+
+                if not key_hits:
+                    skipped += 1
+                    idx += 1
+                    continue
+
                 changed = remove_key_from_hits(key_hits, key)
                 print()
                 print(f"[unused-keys] Deleted from {len(changed)} file(s).")
@@ -266,7 +310,7 @@ def register(subparsers) -> None:
         help="Find keys with zero strict usages and offer interactive deletion (soft mentions are non-blocking)",
     )
     p.add_argument("--res", required=True, help="Path to Android res/ directory")
-    p.add_argument("--project-root", default="", help="Project root for usage scan (default: cwd)")
+    p.add_argument("--project-root", default="", help="Project root for usage scan (default: resource Git checkout, or cwd outside Git)")
 
     p.add_argument(
         "--apply",

@@ -29,6 +29,53 @@ import re
 from l10n_tool.xml_backend import XmlBackend, read_entries, entry_kind
 
 
+from l10n_tool.state import find_project_root_by_git
+
+
+def resolve_resource_project_root(
+    res_dir: Path,
+    project_root_arg: str = "",
+) -> Path:
+    """Resolve and validate the usage-scan root for resource commands.
+
+    Git resources must be scanned from their own checkout root.
+    Standalone projects retain explicit-root and cwd support.
+    """
+    res_dir = res_dir.resolve()
+
+    try:
+        checkout_root = find_project_root_by_git(res_dir)
+    except SystemExit:
+        checkout_root = None
+
+    if project_root_arg:
+        project_root = Path(project_root_arg).expanduser().resolve()
+    elif checkout_root is not None:
+        project_root = checkout_root
+    else:
+        project_root = Path.cwd().resolve()
+
+    if not project_root.is_dir():
+        raise ValueError(
+            f"Project root is not a directory: {project_root}"
+        )
+
+    if checkout_root is not None and project_root != checkout_root:
+        raise ValueError(
+            f"Project root does not match the resource Git checkout: "
+            f"{project_root}. Expected: {checkout_root}"
+        )
+
+    if not res_dir.is_relative_to(project_root):
+        raise ValueError(
+            f"Resource directory is outside the project root: "
+            f"{res_dir}. Project root: {project_root}"
+        )
+
+    return project_root
+
+
+
 # ----------------------------- Usage scan (best-effort, strict/soft) -----------------------------
 
 # Strict file extensions: if a key appears here, it is considered a real dependency.
@@ -326,12 +373,25 @@ def iter_strings_xml(res_dir: Path) -> List[Path]:
     Find ALL values*/strings*.xml under the given Android res/ directory.
     """
     out: List[Path] = []
-    for values_dir in res_dir.glob("values*"):
+
+    for values_dir in sorted(res_dir.glob("values*")):
+        if values_dir.is_symlink():
+            raise ValueError(
+                f"Unsafe symlink in resource directory: {values_dir}"
+            )
+
         if not values_dir.is_dir():
             continue
-        for f in values_dir.glob("strings*.xml"):
+
+        for f in sorted(values_dir.glob("strings*.xml")):
+            if f.is_symlink():
+                raise ValueError(
+                    f"Unsafe symlink in resource XML: {f}"
+                )
+
             if f.is_file():
                 out.append(f)
+
     return sorted(out)
 
 

@@ -20,6 +20,8 @@ from typing import List
 import sys
 
 from l10n_tool.commands._resource_ops import (
+    resolve_resource_project_root,
+    iter_strings_xml,
     find_key_hits,
     scan_usage,
     remove_key_from_hits,
@@ -145,10 +147,20 @@ def _run_one_key(res_dir: Path, project_root: Path, key: str, *, interactive: bo
 @operation_locked
 def command(args) -> int:
     res_dir = Path(args.res).resolve()
-    project_root = Path(args.project_root).resolve() if args.project_root else Path.cwd().resolve()
 
     if not res_dir.exists() or not res_dir.is_dir():
         print(f"[remove-key] ERROR: res dir not found: {res_dir}", file=sys.stderr)
+        return 2
+
+    try:
+        project_root = resolve_resource_project_root(
+            res_dir, args.project_root,
+        )
+
+        # Validate all locale paths before scanning or modifying XML.
+        iter_strings_xml(res_dir)
+    except ValueError as exc:
+        print(f"[remove-key] ERROR: {exc}", file=sys.stderr)
         return 2
 
     print(f"[remove-key] project_root = {project_root}")
@@ -172,6 +184,7 @@ def command(args) -> int:
 
     # Loop logic:
     keys_done = 0
+    exit_code = 0
     current_key = first_key
 
     while True:
@@ -187,7 +200,7 @@ def command(args) -> int:
         print(f"[remove-key] key = {current_key}")
         print()
 
-        _run_one_key(
+        result = _run_one_key(
             res_dir,
             project_root,
             current_key,
@@ -196,6 +209,7 @@ def command(args) -> int:
             force=force,
         )
 
+        exit_code = max(exit_code, result)
         keys_done += 1
 
         if not loop_mode:
@@ -208,7 +222,7 @@ def command(args) -> int:
         print()
         print(f"[remove-key] Done. Keys processed: {keys_done}")
 
-    return 0
+    return exit_code
 
 
 def register(subparsers) -> None:
@@ -220,7 +234,7 @@ def register(subparsers) -> None:
         help="Remove a key from all locale strings*.xml (interactive, with optional loop)",
     )
     p.add_argument("--res", required=True, help="Path to Android res/ directory")
-    p.add_argument("--project-root", default="", help="Project root for usage scan (default: cwd)")
+    p.add_argument("--project-root", default="", help="Project root for usage scan (default: resource Git checkout, or cwd outside Git)")
 
     p.add_argument("--apply", action="store_true", help="Apply changes (non-interactive). In interactive mode you'll be asked.")
     p.add_argument("--force", action="store_true", help="Allow deletion even if usage exists (or confirm interactively).")
