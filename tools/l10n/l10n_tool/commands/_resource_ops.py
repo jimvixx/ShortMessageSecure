@@ -23,6 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+import os
 import re
 
 from l10n_tool.xml_backend import XmlBackend, read_entries, entry_kind
@@ -50,7 +51,7 @@ SOFT_EXTS = {
 SKIP_DIR_NAMES = {
     ".git", ".idea", ".gradle", ".kotlin", ".smsecure-l10n", ".venv",
     "build", "out", "target", "node_modules",
-    ".cxx", ".externalNativeBuild", ".DS_Store",
+    ".cxx", ".externalNativeBuild", ".DS_Store", ".worktree",
 }
 
 # File name patterns to skip (binaries, large assets).
@@ -170,6 +171,29 @@ def _is_values_resource_definition_xml(path: Path) -> bool:
     return False
 
 
+def _iter_project_files(project_root: Path):
+    """Walk only the current checkout, pruning unrelated directories."""
+    for directory, dirnames, filenames in os.walk(
+        project_root,
+        topdown=True,
+        followlinks=False,
+    ):
+        current = Path(directory)
+
+        dirnames[:] = sorted(
+            name
+            for name in dirnames
+            if name not in SKIP_DIR_NAMES
+            and not (current / name).is_symlink()
+            and not (current / name / ".git").exists()
+        )
+
+        for name in sorted(filenames):
+            path = current / name
+            if not path.is_symlink():
+                yield path
+
+
 def scan_usage_with_context(
     project_root: Path,
     target_key: str,
@@ -203,10 +227,10 @@ def scan_usage_with_context(
 
     include_all = True  # scan "almost all" text files
 
-    for p in project_root.rglob("*"):
+    for p in _iter_project_files(project_root):
         if not p.is_file():
             continue
-        if _should_skip_path(p):
+        if _should_skip_path(p.relative_to(project_root)):
             continue
 
         # Do not treat *string definitions* as "usage"

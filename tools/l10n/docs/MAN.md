@@ -5,6 +5,7 @@ This tool manages Android localization workflow:
 - sync → synchronize base and translations
 - translate → auto-translate missing/stale entries
 - report → inspect translation state
+- migrate-state → migrate existing State v2 files into shared Git state
 - unused-keys → finds resource keys with no usages in the project
 - remove-key → remove a specific resource key from all locale files
 
@@ -67,6 +68,10 @@ Originally designed for the **SMSecure / ShortMessageSecure** project, but usabl
 ### Python
 
 * Python **3.9+**
+* Git with linked worktree support
+* A POSIX platform with Python `fcntl` support for state-changing commands
+
+Native Windows locking is not currently supported.
 
 ### Python packages
 
@@ -97,13 +102,16 @@ app/
 glossaries/
 langs.txt
 l10n_sync.py
-.smsecure-l10n/
+.git/
+└── .smsecure-l10n/
+    ├── state.json
+    └── state.lock
 ```
 
 By default, the tool stores its state in:
 
 ```text
-<git-project-root>/.smsecure-l10n/state.json
+<git-common-dir>/.smsecure-l10n/state.json
 ```
 
 The project root is discovered by walking upward from `--res` until `.git` is found.
@@ -111,14 +119,150 @@ The project root is discovered by walking upward from `--res` until `.git` is fo
 You can override the state location with:
 
 ```bash
---state-dir /path/to/project-root
+--state-dir /path/to/state-root
 ```
+
+## Git worktree support
+
+All linked worktrees share one localization state file under the Git
+common directory, resolved using:
+
+```bash
+git rev-parse --path-format=absolute --git-common-dir
+```
+
+For a regular checkout this is normally the repository's `.git`
+directory.
+
+The current checkout is determined independently of state storage,
+including when `--state-dir` is supplied.
+
+An explicit state directory overrides only the storage location.
+It does not change the selected Git branch.
+
+### Concurrent operations
+
+Two levels of advisory file locking are used:
+
+| Lock | Scope | Purpose |
+| --- | --- | --- |
+| `operation.lock` | Current checkout | Serialize resource operations |
+| `state.lock` | Shared state file | Serialize JSON writes |
+
+The operation lock is stored under the checkout-specific Git directory,
+resolved using:
+
+```bash
+git rev-parse --absolute-git-dir
+```
+
+The state lock is stored next to the shared `state.json`.
+
+`sync`, `translate`, `remove-key`, and `unused-keys` acquire the
+checkout-specific operation lock.
+
+A concurrent localization operation in the same checkout fails
+immediately. Operations in different worktrees can proceed
+independently.
+
+Nested sync calls from `translate --sync` reuse the operation lock.
+
+State writes re-read the latest JSON while holding the state lock.
+Changes to unrelated branches are preserved. Conflicting updates to
+the same branch are rejected rather than silently overwritten.
+
+The operating system releases file locks when the owning process exits
+and no other process retains the locked file descriptor. The lock files
+themselves may remain on disk.
+
+Do not delete lock files while localization operations are running.
+
+`report` reads an atomic snapshot of the saved JSON without acquiring
+the operation lock.
+
+These locks coordinate cooperating versions of the localization tool.
+They do not protect against manual edits, older tool versions, or
+external programs. XML and JSON updates are not a single atomic
+transaction.
+
+### State validation and atomic writes
+
+State files are validated before use and revalidated before saving.
+
+The following inputs are rejected:
+
+* malformed JSON
+* duplicate JSON object keys
+* unsupported state versions
+* malformed versioned state structures
+* non-object state documents
+* non-finite numeric values, including NaN and Infinity
+
+State updates are written to a temporary file in the same directory
+and committed using `os.replace`.
+
+If serialization or replacement fails, the previous state file is
+preserved and the temporary file is removed.
+
+### State storage and migration
+
+The previous default location was:
+
+```text
+<checkout-root>/.smsecure-l10n/state.json
+```
+
+Existing checkout-local State v2 files must be migrated explicitly.
+
+Before applying migration, stop localization operations in every
+worktree and make private backups of all existing state files.
+
+Inspect the migration plan:
+
+```bash
+python3 tools/l10n/l10n_sync.py migrate-state \
+  --res app/src/main/res
+```
+
+Apply the migration:
+
+```bash
+python3 tools/l10n/l10n_sync.py migrate-state \
+  --res app/src/main/res \
+  --apply
+```
+
+The command discovers registered Git worktrees and merges their State
+v2 files into the common Git directory.
+
+* Dry-run is the default.
+* Source files are preserved.
+* Identical branch states are deduplicated.
+* Conflicting branch states or root metadata are rejected.
+* Invalid JSON and unsupported versions are rejected.
+* Existing shared state is not silently overwritten.
+* Repeating an unchanged migration does not rewrite the target.
+
+The command does not migrate unversioned legacy files directly.
+Migrate their format to State v2 first using an explicit state directory.
+
+After verifying the result, archive the old checkout-local files
+outside the active state locations.
+
+Update every active worktree before resuming localization operations.
+Do not mix old and new localization tools during the transition.
+
+The shared state may contain metadata from both public and private
+branches. Keep state files and their backups private.
+
+---
 
 ## Branch-aware state v2
 
-`.smsecure-l10n/state.json` is local tool state for translation hashes,
-statuses, and glossary tracking. It remains in `.gitignore` because it is
-working-copy data: it changes during synchronization, contains local history
+The shared `state.json` is local tool state for translation hashes,
+statuses, and glossary tracking. Its default location is outside tracked
+application source, and custom checkout-local state directories remain
+ignored by SMSecure. This is local repository data: it changes during synchronization, contains local history
 and DeepL glossary metadata, and must not be merged as application source.
 
 The state file uses one independent state object per Git branch:
@@ -170,8 +314,16 @@ stops without creating a file; initialize state on `main` first.
 
 ### Legacy v1 migration
 
-When an older single-branch `state.json` has no `version: 2`/`branches`
-structure, the first state-changing `sync` or `translate` run migrates it:
+When an older, unversioned single-branch state file is opened,
+the first state-changing `sync` or `translate` run migrates its format.
+
+If the file is still stored in the old checkout-local location, use an
+explicit `--state-dir` to complete the format migration before migrating
+its storage location.
+
+Unknown versions and malformed versioned files are rejected.
+
+The legacy format migration works as follows:
 
 * On `main`, the complete old object becomes `branches.main`.
 * On any other branch, the complete old object is deep-copied into both
@@ -234,9 +386,9 @@ the merged resources. The ignored state file is not part of the Git merge.
 ### Recovery
 
 The tool does not automatically rewrite an existing branch's history. If a
-new branch was initialized from the wrong source, first copy
-`.smsecure-l10n/state.json` to a safe location, remove only that branch object
-from the working copy, and rerun `sync --from-branch` with the correct existing
+new branch was initialized from the wrong source, stop localization
+operations in all worktrees, copy the shared `state.json` to a private
+backup location, remove only that branch object from the state file, and rerun `sync --from-branch` with the correct existing
 state branch. Never remove the source branch object. If a migration went wrong,
 restore the non-overwritten `state.json.legacy-backup` (or another private
 copy) before running a state-changing command. `report` can be used to inspect
@@ -246,7 +398,8 @@ the result without rewriting state.
 
 `.githooks/pre-commit` runs `sync` and then `report` for the current checkout,
 requiring zero `missing` and `stale` entries. It uses the same automatic branch
-selection and keeps `.smsecure-l10n/state.json` ignored. On a newly created
+selection and shared state storage.
+Complete storage migration before running the hook on an updated checkout. On a newly created
 branch whose parent is ambiguous, run `sync --from-branch` once before
 committing so the branch entry exists; subsequent hook runs reuse it.
 
@@ -340,7 +493,7 @@ Available commands:
 * `sync`
 * `report`
 * `translate`
-* `glossary sync`
+* `migrate-state`
 * `unused-keys`
 * `remove-key`
 
@@ -420,10 +573,10 @@ Exception:
 
 ### State location
 
-By default, state is stored under the Git project root:
+By default, state is stored under the shared Git directory:
 
 ```text
-<git-project-root>/.smsecure-l10n/state.json
+<git-common-dir>/.smsecure-l10n/state.json
 ```
 
 The project root is discovered by walking upward from `--res` until `.git` is found.
@@ -431,7 +584,7 @@ The project root is discovered by walking upward from `--res` until `.git` is fo
 To override:
 
 ```bash
---state-dir /path/to/project-root
+--state-dir /path/to/state-root
 ```
 
 ### Examples
@@ -486,7 +639,7 @@ python3 l10n_sync.py sync \
   Path to a file with language codes. Can be combined with `--langs`.
 
 * `--state-dir`  
-  Override the project root used for `.smsecure-l10n/state.json`.
+  Override the state storage directory without changing the Git checkout context.
 
 * `--from-branch`
   Select an existing state branch as the source when the current Git branch has no state.
@@ -537,7 +690,7 @@ python3 l10n_sync.py report   --res app/src/main/res   --status missing,stale,ok
   Path to a file with language codes. Can be combined with `--langs`.
 
 * `--state-dir`  
-  Override the project root used for `.smsecure-l10n/state.json`.
+  Override the state storage directory without changing the Git checkout context.
 
 * `--from-branch`
   Select an existing state branch to inspect when the current Git branch has no state.
@@ -691,7 +844,7 @@ python3 l10n_sync.py translate \
   Which statuses to translate (default: missing,stale)  
 
 * `--state-dir`
-  Override the project root used for `.smsecure-l10n/state.json`.
+  Override the state storage directory without changing the Git checkout context.
 
 * `--from-branch`
   Select an existing state branch as the source when the current Git branch has no state.
@@ -765,7 +918,10 @@ Finds resource keys defined in base `values/strings.xml` that have **no strict u
 ### Rules
 
 * Scans almost all text files under `project_root`, excluding caches, build outputs, and binaries
-* Ignores `res/values*/` XML files as usage sources because definitions are not usages
+* Ignores `values*/strings*.xml` resource definitions as usage sources
+* Keeps references in other XML files, including `arrays.xml`
+* Excludes nested Git checkouts, `.worktree/`, and symbolic links
+* Applies directory exclusions relative to the selected scan root
 * Distinguishes:
 
   * **strict hits** — Java, Kotlin, XML, Gradle, KTS, properties and similar source/config files

@@ -27,6 +27,8 @@ Semantics:
 
 from __future__ import annotations
 
+from ..operation_lock import operation_locked
+
 from pathlib import Path
 from typing import Dict, List, Tuple
 import sys
@@ -97,6 +99,7 @@ def _prompt_action() -> str | None:
         print("Invalid action. Please enter d (delete), s (skip), or q (quit).")
 
 
+@operation_locked
 def command(args) -> int:
     res_dir = Path(args.res).resolve()
     project_root = Path(args.project_root).resolve() if args.project_root else Path.cwd().resolve()

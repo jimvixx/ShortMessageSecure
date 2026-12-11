@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from ..operation_lock import operation_locked
+
 import os
 import re
 import time
@@ -936,6 +938,7 @@ def _sync_glossaries_before_translate(
         print("[GLOSSARY] No translation invalidation needed.")
 
 
+@operation_locked
 def translate_command(args) -> int:
     load_dotenv()
 

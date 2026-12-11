@@ -59,9 +59,12 @@ What it does:
 - Optionally sync a sectioned glossary file with DeepL before translate
 - Mark affected translations stale when glossary terms change
 
-State is stored in the project state file:
-  <project-root>/.smsecure-l10n/state.json
-The current Git branch selects the branch-specific state automatically.
+State is stored in the shared Git directory:
+  <git-common-dir>/.smsecure-l10n/state.json
+All linked worktrees share this file.
+The current checkout selects the branch-specific state automatically.
+Use --state-dir to override storage without changing the Git context.
+Use migrate-state to inspect and migrate existing local State v2 files.
 
 Glossary notes:
 - Use a single glossary file with sections

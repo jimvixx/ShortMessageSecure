@@ -13,6 +13,8 @@ Default mode is interactive; you can disable with --no-interactive.
 
 from __future__ import annotations
 
+from ..operation_lock import operation_locked
+
 from pathlib import Path
 from typing import List
 import sys
@@ -140,6 +142,7 @@ def _run_one_key(res_dir: Path, project_root: Path, key: str, *, interactive: bo
 
 # ----------------------------- Command entrypoint -----------------------------
 
+@operation_locked
 def command(args) -> int:
     res_dir = Path(args.res).resolve()
     project_root = Path(args.project_root).resolve() if args.project_root else Path.cwd().resolve()

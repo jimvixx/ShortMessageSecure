@@ -4,15 +4,18 @@
 from __future__ import annotations
 
 import copy
+import json
+import math
 import os
 import re
 import subprocess
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
 from .constants import STATE_DIR, STATE_FILE
-from .utils import load_json, save_json
+from .utils import save_json
 
 
 DEFAULT_BRANCH_STATE: Dict[str, Any] = {
@@ -48,19 +51,79 @@ def find_project_root_by_git(start: Path) -> Path:
 
 
 def resolve_project_root(res_dir: Path, state_dir_arg: str) -> Path:
-    if state_dir_arg:
-        return Path(state_dir_arg).expanduser().resolve()
+    """Resolve the current checkout independently of state storage."""
+    try:
+        return find_project_root_by_git(res_dir)
+    except SystemExit:
+        if state_dir_arg:
+            # Preserve explicit state-directory support outside Git.
+            return Path(state_dir_arg).expanduser().resolve()
+        raise
 
-    return find_project_root_by_git(res_dir)
+
+def resolve_git_common_dir(project_root: Path) -> Path:
+    """Resolve the Git directory shared by all linked worktrees."""
+    common_dir = _run_git(
+        project_root,
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+    )
+
+    if not common_dir:
+        raise SystemExit(
+            f"Could not determine Git common directory: {project_root}. "
+            "Use --state-dir to specify where state should be stored."
+        )
+
+    return Path(common_dir).resolve()
+
+
+def legacy_state_paths(project_root: Path) -> list[Path]:
+    """Find old state locations in all registered Git worktrees."""
+    try:
+        output = subprocess.check_output(
+            [
+                "git", "-C", str(project_root),
+                "worktree", "list", "--porcelain", "-z",
+            ],
+            stderr=subprocess.PIPE,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SystemExit(
+            f"Cannot enumerate Git worktrees: {project_root}"
+        ) from exc
+
+    paths = []
+
+    for field in output.split(b"\0"):
+        if field.startswith(b"worktree "):
+            checkout = Path(os.fsdecode(field[len(b"worktree "):]))
+            paths.append(checkout / STATE_DIR / STATE_FILE)
+
+    return list(dict.fromkeys(paths))
 
 
 def resolve_state_path(res_dir: Path, state_dir_arg: str) -> Path:
-    state_root = (
-        Path(state_dir_arg).expanduser().resolve()
-        if state_dir_arg
-        else find_project_root_by_git(res_dir)
-    )
-    return state_root / STATE_DIR / STATE_FILE
+    """Resolve state storage independently of the current Git branch."""
+    if state_dir_arg:
+        state_root = Path(state_dir_arg).expanduser().resolve()
+        return state_root / STATE_DIR / STATE_FILE
+
+    project_root = resolve_project_root(res_dir, "")
+    state_root = resolve_git_common_dir(project_root)
+
+    state_path = state_root / STATE_DIR / STATE_FILE
+    if not state_path.exists():
+        for legacy_path in legacy_state_paths(project_root):
+            if legacy_path.exists():
+                raise SystemExit(
+                    f"Existing localization state requires migration: {legacy_path}. "
+                    f"Target state path: {state_path}. "
+                    "Run migrate-state before using shared state."
+                )
+
+    return state_path
 
 
 def _run_git(project_root: Path, *args: str) -> Optional[str]:
@@ -162,7 +225,100 @@ def _backup_legacy_state(path: Path) -> Path:
 
 
 def _is_v2_state(raw: Any) -> bool:
-    return isinstance(raw, dict) and raw.get("version") == 2 and isinstance(raw.get("branches"), dict)
+    return (
+        isinstance(raw, dict)
+        and type(raw.get("version")) is int
+        and raw["version"] == 2
+        and isinstance(raw.get("branches"), dict)
+    )
+
+
+def _unique_json_object(pairs):
+    result = {}
+
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key!r}")
+
+        result[key] = value
+
+    return result
+
+
+def _reject_json_constant(value):
+    raise ValueError(f"Invalid JSON constant: {value}")
+
+
+def _parse_finite_float(value):
+    number = float(value)
+
+    if not math.isfinite(number):
+        raise ValueError(f"Non-finite JSON number: {value}")
+
+    return number
+
+
+def load_state_checked(
+    path: Path,
+    *,
+    require_v2: bool = False,
+) -> Any:
+    """Distinguish missing state from invalid or unsupported JSON."""
+    try:
+        text = path.read_text(encoding="utf-8")
+
+        raw = json.loads(
+            text,
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_reject_json_constant,
+            parse_float=_parse_finite_float,
+        )
+
+    except FileNotFoundError:
+        return None
+
+    except (ValueError, UnicodeError) as exc:
+        raise SystemExit(
+            f"Invalid localization state JSON: {path}: {exc}"
+        ) from exc
+
+    if not isinstance(raw, dict):
+        raise SystemExit(
+            f"Invalid localization state: expected JSON object: {path}"
+        )
+
+    # A versioned or branch-aware file must never be treated
+    # as an unversioned legacy state.
+    if require_v2 or "version" in raw or "branches" in raw:
+        version = raw.get("version")
+
+        if type(version) is not int or version != 2:
+            raise SystemExit(
+                f"Unsupported localization state version "
+                f"{version!r}: {path}"
+            )
+
+        if not _is_v2_state(raw):
+            raise SystemExit(
+                f"Invalid State v2 structure: {path}"
+            )
+
+        for branch, data in raw["branches"].items():
+            if not branch or not isinstance(data, dict):
+                raise SystemExit(
+                    f"Invalid state branch {branch!r}: {path}"
+                )
+
+            for section in ("base", "langs", "glossaries"):
+                if section in data and not isinstance(
+                    data[section], dict
+                ):
+                    raise SystemExit(
+                        f"Invalid state section {section!r} "
+                        f"in branch {branch!r}: {path}"
+                    )
+
+    return raw
 
 
 def _require_branch_state(branches: Dict[str, Any], branch: str) -> Dict[str, Any]:
@@ -199,6 +355,34 @@ def _select_parent_branch(
     )
 
 
+@contextmanager
+def state_write_lock(state_path: Path):
+    """Serialize writes to a localization state file."""
+    try:
+        import fcntl
+    except ImportError as exc:
+        raise RuntimeError(
+            "Localization state locking requires fcntl on this platform"
+        ) from exc
+
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = state_path.with_name("state.lock")
+
+    fd = os.open(
+        lock_path,
+        os.O_CREAT | os.O_RDWR,
+        0o600,
+    )
+
+    with os.fdopen(fd, "a+b") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+
 @dataclass
 class StateSession:
     state_path: Path
@@ -209,15 +393,63 @@ class StateSession:
     read_only: bool
     notice: Optional[str] = None
     legacy_backup: Optional[Path] = None
+    _original_state: Any = field(default=None, repr=False)
 
     def save(self) -> None:
         if self.read_only:
             raise RuntimeError("Cannot save a read-only localization state session")
 
-        branches = self.root_state.setdefault("branches", {})
-        branches[self.branch] = self.branch_state
-        self.root_state["version"] = 2
-        save_json(self.state_path, self.root_state)
+        with state_write_lock(self.state_path):
+            latest = load_state_checked(self.state_path)
+            original = self._original_state
+
+            if _is_v2_state(original):
+                if not _is_v2_state(latest):
+                    raise RuntimeError(
+                        "Localization state conflict: "
+                        "state format changed or file was removed"
+                    )
+
+                original_branches = original["branches"]
+                latest_branches = latest["branches"]
+
+                original_branch = (
+                    self.branch in original_branches,
+                    original_branches.get(self.branch),
+                )
+                latest_branch = (
+                    self.branch in latest_branches,
+                    latest_branches.get(self.branch),
+                )
+
+                if original_branch != latest_branch:
+                    raise RuntimeError(
+                        f"Localization state conflict for branch "
+                        f"{self.branch!r}: reopen the session and retry"
+                    )
+
+                updated = latest
+
+            else:
+                # Initial creation or legacy migration must not
+                # overwrite state changed by another session.
+                if latest != original:
+                    raise RuntimeError(
+                        "Localization state conflict during "
+                        "initialization or migration"
+                    )
+
+                updated = self.root_state
+
+            branches = updated.setdefault("branches", {})
+            branches[self.branch] = self.branch_state
+            updated["version"] = 2
+
+            save_json(self.state_path, updated)
+
+            self.root_state = updated
+            self._original_state = copy.deepcopy(updated)
+
 
 
 def open_state_session(
@@ -231,8 +463,16 @@ def open_state_session(
     project_root = resolve_project_root(res_dir, state_dir_arg)
     branch = current_branch_name(project_root)
 
-    raw = load_json(state_path, default=None)
+    raw = load_state_checked(state_path)
+    original_state = copy.deepcopy(raw)
     legacy_backup = None
+
+    def make_session(*args: Any, **kwargs: Any) -> StateSession:
+        return StateSession(
+            *args,
+            **kwargs,
+            _original_state=original_state,
+        )
 
     if raw is None:
         root_state: Dict[str, Any] = {"version": 2, "branches": {}}
@@ -247,7 +487,7 @@ def open_state_session(
         if branch == "main":
             branch_state = empty_branch_state()
             branches[branch] = branch_state
-            return StateSession(state_path, project_root, branch, root_state, branch_state, read_only)
+            return make_session(state_path, project_root, branch, root_state, branch_state, read_only)
 
         raise SystemExit(
             f"Cannot determine the parent branch for {branch!r}: {state_path} does not exist. "
@@ -263,7 +503,7 @@ def open_state_session(
 
         if branch in branches:
             branch_state = _require_branch_state(branches, branch)
-            return StateSession(state_path, project_root, branch, root_state, branch_state, read_only)
+            return make_session(state_path, project_root, branch, root_state, branch_state, read_only)
 
         if branch == "main":
             branch_state = empty_branch_state()
@@ -274,7 +514,7 @@ def open_state_session(
                 if not read_only
                 else "State had no main branch; report used an empty main state."
             )
-            return StateSession(
+            return make_session(
                 state_path,
                 project_root,
                 branch,
@@ -296,7 +536,7 @@ def open_state_session(
             branches[branch] = branch_state
         action = "Initialized" if not read_only else "Report selected"
 
-        return StateSession(
+        return make_session(
             state_path,
             project_root,
             branch,
@@ -327,7 +567,7 @@ def open_state_session(
         branch_state = copy.deepcopy(legacy_state)
         notice += " Report is read-only; migration was not written."
 
-    return StateSession(
+    return make_session(
         state_path,
         project_root,
         branch,

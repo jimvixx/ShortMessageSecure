@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from ..operation_lock import operation_locked
+
 import re
 import time
 from pathlib import Path
@@ -966,6 +968,7 @@ def _finish_glossary_tracking_after_sync(
     return total_marked_stale
 
 
+@operation_locked
 def sync_command(args) -> int:
     mark_all_stale = bool(getattr(args, "mark_all_stale", False))
     mark_all_ok = bool(getattr(args, "mark_all_ok", False))
@@ -987,12 +990,6 @@ def sync_command(args) -> int:
 
     xml_backend = XmlBackend()
 
-    base_entries, _base_tree = read_entries(xml_backend, base_file)
-    base_entries, _base_tree = _prepare_base_for_sync(xml_backend, base_entries, base_file)
-
-    base_map = build_entry_map(base_entries)
-    base_map_keys = set(base_map.keys())
-
     state_session = open_state_session(
         res_dir=res_dir,
         state_dir_arg=args.state_dir,
@@ -1004,6 +1001,13 @@ def sync_command(args) -> int:
         print(f"[STATE] {state_session.notice}")
     if state_session.legacy_backup:
         print(f"[STATE] Legacy backup: {state_session.legacy_backup}")
+
+    base_entries, _base_tree = read_entries(xml_backend, base_file)
+    base_entries, _base_tree = _prepare_base_for_sync(xml_backend, base_entries, base_file)
+
+    base_map = build_entry_map(base_entries)
+    base_map_keys = set(base_map.keys())
+
     glossary_path = _resolve_glossary_file(
         res_dir,
         args.state_dir,

@@ -69,7 +69,7 @@ def save_json(path: Path, data: Any) -> None:
             delete=False,
         ) as temp_file:
             temp_path = Path(temp_file.name)
-            temp_file.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+            temp_file.write(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
             temp_file.flush()
             os.fsync(temp_file.fileno())
 

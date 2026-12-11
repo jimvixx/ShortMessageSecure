@@ -7,6 +7,7 @@ from . import report
 from . import translate
 from . import remove_key
 from . import unused_keys
+from . import migrate_state
 
 
 def register_all(subparsers) -> None:
@@ -15,3 +16,4 @@ def register_all(subparsers) -> None:
     translate.register(subparsers)
     remove_key.register(subparsers)
     unused_keys.register(subparsers)
+    migrate_state.register(subparsers)
