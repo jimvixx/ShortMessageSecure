@@ -65,6 +65,11 @@ public final class DiagnosticInfoCollector {
     appendEnvironmentSection(context, sb);
     appendPermissionsSection(context, sb);
     appendSettingsSection(context, sb);
+    try {
+      sb.append(SubscriptionStorageDiagnostics.collect(context));
+    } catch (RuntimeException ignored) {
+      sb.append("== Subscription storage ==\nstatus=unavailable\n\n");
+    }
 
     return sb.toString();
   }

@@ -673,6 +673,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagem de boas-vindas</string>
   <string name="recipient_preferences__muted_when_blocked">Silenciado quando bloqueado</string>
+  <string name="silence_restore_ambiguous_warning">Não é possível determinar a associação da subscrição de cópia de segurança. Deseja continuar sem alterar? A sua identidade anterior ou as suas conversas seguras poderão não estar disponíveis.</string>
+  <string name="silence_restore_association_confirmation">Deseja associar a subscrição atual %1$d à identidade de cópia de segurança da subscrição %2$d? As opções de envio guardadas para essa identidade serão apagadas.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Deseja continuar a utilizar a associação existente entre a subscrição atual %1$d e a identidade de reserva %2$d? As opções de envio guardadas permanecerão inalteradas.</string>
   <string name="sms_delivery_interworking_error">Falha na entrega: interligação entre redes indisponível (0x45).</string>
   <string name="sms_delivery_network_error">Falha na entrega: código de estado da rede %1$d.</string>
   <string name="WelcomeActivity_action_required">É necessária uma ação!</string>

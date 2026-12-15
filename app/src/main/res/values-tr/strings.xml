@@ -660,6 +660,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Hoş geldiniz görüntüsü</string>
   <string name="recipient_preferences__muted_when_blocked">Engellendiğinde sessize alınır</string>
+  <string name="silence_restore_ambiguous_warning">Yedekleme aboneliği ilişkisi belirlenemiyor. Değiştirmeden devam etmek ister misiniz? Önceki kimliğiniz veya güvenli sohbetleriniz kullanılamayabilir.</string>
+  <string name="silence_restore_association_confirmation">Mevcut aboneliği %1$d, %2$d aboneliğinin yedek kimliğiyle ilişkilendirmek istiyor musunuz? Bu kimlik için kaydedilmiş gönderim tercihleri silinecektir.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Mevcut abonelik %1$d ile yedek kimlik %2$d arasındaki mevcut ilişkilendirmeyi kullanmaya devam etmek istiyor musunuz? Kaydedilen gönderim seçenekleri değişmeden kalacaktır.</string>
   <string name="sms_delivery_interworking_error">Teslim başarısız: ağlar arası bağlantı kullanılamıyor (0x45).</string>
   <string name="sms_delivery_network_error">Teslim başarısız: ağ durum kodu %1$d.</string>
   <string name="WelcomeActivity_action_required">Eylem gerekli!</string>

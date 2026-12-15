@@ -722,6 +722,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Welcome image</string>
     <string name="recipient_preferences__muted_when_blocked">Muted when blocked</string>
+    <string name="silence_restore_ambiguous_warning">The backup subscription association cannot be determined. Continue without changing it? Your previous identity or secure conversations may be unavailable.</string>
+    <string name="silence_restore_association_confirmation">Associate current subscription %1$d with the backup identity for subscription %2$d? Saved sending choices for that identity will be cleared.</string>
+    <string name="silence_restore_association_unchanged_confirmation">Continue using the existing association between current subscription %1$d and backup identity %2$d? Saved sending choices will remain unchanged.</string>
     <string name="sms_delivery_interworking_error">Delivery failed: network interworking unavailable (0x45).</string>
     <string name="sms_delivery_network_error">Delivery failed: network status %1$d.</string>
     <string name="WelcomeActivity_action_required">Action required!</string>

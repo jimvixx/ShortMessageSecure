@@ -660,6 +660,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Velkomstbillede</string>
   <string name="recipient_preferences__muted_when_blocked">Lyd slået fra, når der er blokeret</string>
+  <string name="silence_restore_ambiguous_warning">Det er ikke muligt at fastslå tilknytningen til backup-abonnementet. Vil du fortsætte uden at ændre det? Din tidligere identitet eller sikre samtaler er muligvis ikke tilgængelige.</string>
+  <string name="silence_restore_association_confirmation">Vil du knytte det aktuelle abonnement %1$d til backup-identiteten for abonnementet %2$d? De gemte afsendelsesindstillinger for den pågældende identitet vil blive slettet.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Vil du fortsætte med at bruge den eksisterende tilknytning mellem det nuværende abonnement %1$d og backup-identiteten %2$d? De gemte afsendelsesindstillinger forbliver uændrede.</string>
   <string name="sms_delivery_interworking_error">Levering mislykkedes: samtrafik mellem netværk er ikke tilgængelig (0x45).</string>
   <string name="sms_delivery_network_error">Levering mislykkedes: netværksstatus %1$d.</string>
   <string name="WelcomeActivity_action_required">Handling påkrævet!</string>

@@ -660,6 +660,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Welkomstafbeelding</string>
   <string name="recipient_preferences__muted_when_blocked">Gedempt wanneer geblokkeerd</string>
+  <string name="silence_restore_ambiguous_warning">De koppeling met het back-upabonnement kan niet worden vastgesteld. Wilt u doorgaan zonder dit te wijzigen? Uw eerdere identiteit of beveiligde gesprekken zijn mogelijk niet beschikbaar.</string>
+  <string name="silence_restore_association_confirmation">Wilt u het huidige abonnement %1$d koppelen aan de back-upidentiteit voor abonnement %2$d? De opgeslagen verzendopties voor die identiteit worden dan gewist.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Wilt u de bestaande koppeling tussen het huidige abonnement %1$d en de reserve-identiteit %2$d blijven gebruiken? Opgeslagen verzendopties blijven ongewijzigd.</string>
   <string name="sms_delivery_interworking_error">Bezorging mislukt: koppeling tussen netwerken niet beschikbaar (0x45).</string>
   <string name="sms_delivery_network_error">Bezorging mislukt: netwerkstatus %1$d.</string>
   <string name="WelcomeActivity_action_required">Actie vereist!</string>

@@ -35,7 +35,7 @@ SMSecure requests only the permissions required for its core functionality:
   Used only for optional features (e.g., log sharing or external content when explicitly triggered by the user).
 
 * **Phone State (READ_PHONE_STATE)**
-  Used to determine network/service availability.
+  Used to determine network/service availability, manage SIM subscription associations, and diagnose subscription mapping issues.
 
 * **Foreground Service (FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC)**
   Used for short-lived internal tasks such as database migration.
@@ -50,6 +50,8 @@ SMSecure requests only the permissions required for its core functionality:
 SMSecure does not automatically collect or transmit diagnostic logs.
 
 If a user explicitly chooses to submit a diagnostic log for troubleshooting, the log is sanitized before upload to remove known personal identifiers. Submitted logs are encrypted during transmission, used solely for diagnosing and resolving application issues, are not shared with third parties, and are automatically deleted within 14 days.
+
+Diagnostic reports may include local subscription identifiers, subscription mappings, mapping conflict indicators, the presence of cryptographic identity keys, and session file counts to help diagnose SIM association and identity recovery issues. This subscription diagnostic information does not include phone numbers, ICCIDs, cryptographic key values, recipient identifiers, or session contents.
 
 After a successful upload, the user may optionally enter and send a separate diagnostic description. This message is transmitted only when the user presses **Send message**, is linked to that diagnostic log, and is automatically deleted with the log within 14 days. It is not sent automatically and may be omitted.
 

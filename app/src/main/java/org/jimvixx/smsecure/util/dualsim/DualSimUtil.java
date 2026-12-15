@@ -24,6 +24,7 @@ import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
@@ -31,6 +32,7 @@ import androidx.core.app.NotificationCompat;
 import org.jimvixx.smsecure.R;
 import org.jimvixx.smsecure.crypto.IdentityKeyUtil;
 import org.jimvixx.smsecure.crypto.MasterSecret;
+import org.jimvixx.smsecure.crypto.MasterSecretUtil;
 import org.jimvixx.smsecure.crypto.storage.SMSecureSessionStore;
 import org.jimvixx.smsecure.logging.Log;
 import org.jimvixx.smsecure.notifications.NotificationChannels;
@@ -50,134 +52,81 @@ public final class DualSimUtil {
   private DualSimUtil() {
   }
 
-  public static void moveIdentityKeysAndSessionsToSubscriptionId(@NonNull Context context,
-                                                                 int originalSubscriptionId,
-                                                                 int subscriptionId) {
+  /**
+   * Moves data to the caller-selected namespace; this does not establish SIM ownership.
+   * Returns false for a conflict, failed preference commit, collision, or failed rename.
+   * Preference and file operations are separate; callers must arrange sequential access.
+   */
+  public static boolean moveIdentityKeysAndSessionsToSubscriptionId(@NonNull Context context,
+                                                                    int originalSubscriptionId,
+                                                                    int subscriptionId) {
+    if (originalSubscriptionId == subscriptionId) return true;
+    if (subscriptionId < 0) return false;
     Context appContext = context.getApplicationContext();
-
-    Log.w(TAG, "moveIdentityKeysAndSessionsToSubscriptionId(" +
-            originalSubscriptionId + ", " + subscriptionId + ")");
-
-    moveIdentityKeysToSubscriptionId(appContext, originalSubscriptionId, subscriptionId);
-    moveSessionsToSubscriptionId(appContext, originalSubscriptionId, subscriptionId);
+    if (!moveIdentityKeysToSubscriptionId(appContext, originalSubscriptionId, subscriptionId)) {
+      Log.w(TAG, "Identity migration blocked or failed; sessions preserved");
+      return false;
+    }
+    return moveSessionsToSubscriptionId(appContext, originalSubscriptionId, subscriptionId);
   }
 
-  private static void moveIdentityKeysToSubscriptionId(@NonNull Context context,
-                                                       int originalSubscriptionId,
-                                                       int subscriptionId) {
-    if (originalSubscriptionId == subscriptionId) {
-      Log.w(TAG, "Skipping identity key move: subscription IDs are identical");
-      return;
+  private static boolean moveIdentityKeysToSubscriptionId(@NonNull Context context,
+                                                           int source, int destination) {
+    SharedPreferences preferences = context.getSharedPreferences(MasterSecretUtil.PREFERENCES_NAME, 0);
+    String sourcePublic = IdentityKeyUtil.getIdentityPublicKeyDjbPref(source);
+    String sourcePrivate = IdentityKeyUtil.getIdentityPrivateKeyDjbPref(source);
+    String destinationPublic = IdentityKeyUtil.getIdentityPublicKeyDjbPref(destination);
+    String destinationPrivate = IdentityKeyUtil.getIdentityPrivateKeyDjbPref(destination);
+    String publicKey = preferences.getString(sourcePublic, null);
+    String privateKey = preferences.getString(sourcePrivate, null);
+    String targetPublic = preferences.getString(destinationPublic, null);
+    String targetPrivate = preferences.getString(destinationPrivate, null);
+
+    // No source pair permits session-only work, including retry after a successful identity move.
+    if (publicKey == null && privateKey == null) {
+      return (targetPublic == null && targetPrivate == null) ||
+             (targetPublic != null && targetPrivate != null);
     }
-
-    String originalIdentityPublicPref = IdentityKeyUtil.getIdentityPublicKeyDjbPref(originalSubscriptionId);
-    String targetIdentityPublicPref = IdentityKeyUtil.getIdentityPublicKeyDjbPref(subscriptionId);
-    String originalIdentityPrivatePref = IdentityKeyUtil.getIdentityPrivateKeyDjbPref(originalSubscriptionId);
-    String targetIdentityPrivatePref = IdentityKeyUtil.getIdentityPrivateKeyDjbPref(subscriptionId);
-
-    Log.w(TAG, "Moving " + originalIdentityPublicPref + " to " + targetIdentityPublicPref);
-    Log.w(TAG, "Moving " + originalIdentityPrivatePref + " to " + targetIdentityPrivatePref);
-
-    String identityPublicKey = IdentityKeyUtil.retrieve(context, originalIdentityPublicPref);
-    String identityPrivateKey = IdentityKeyUtil.retrieve(context, originalIdentityPrivatePref);
-
-    if (identityPublicKey == null && identityPrivateKey == null) {
-      Log.w(TAG, "No identity keys found for original subscription ID " + originalSubscriptionId);
-      return;
+    if (publicKey == null || privateKey == null) return false;
+    if (targetPublic != null || targetPrivate != null) {
+      if (!publicKey.equals(targetPublic) || !privateKey.equals(targetPrivate)) return false;
     }
-
-    if (identityPublicKey != null) {
-      IdentityKeyUtil.save(context, targetIdentityPublicPref, identityPublicKey);
-    }
-
-    if (identityPrivateKey != null) {
-      IdentityKeyUtil.save(context, targetIdentityPrivatePref, identityPrivateKey);
-    }
-
-    IdentityKeyUtil.remove(context, originalIdentityPublicPref);
-    IdentityKeyUtil.remove(context, originalIdentityPrivatePref);
+    // A failed commit can still update the in-memory preference map. Keep the
+    // source until a checked copy commit succeeds, even when both pairs match.
+    if (!preferences.edit().putString(destinationPublic, publicKey)
+            .putString(destinationPrivate, privateKey).commit()) return false;
+    return preferences.edit().remove(sourcePublic).remove(sourcePrivate).commit();
   }
 
-  private static void moveSessionsToSubscriptionId(@NonNull Context context,
-                                                   int originalSubscriptionId,
-                                                   int subscriptionId) {
-    if (originalSubscriptionId == subscriptionId) {
-      Log.w(TAG, "Skipping session move: subscription IDs are identical");
-      return;
-    }
-
-    File sessionDirectory = SMSecureSessionStore.getSessionDirectory(context);
-
-    if (!sessionDirectory.exists() || !sessionDirectory.isDirectory()) {
-      Log.w(TAG, "Session directory does not exist or is not a directory: " +
-              sessionDirectory.getAbsolutePath());
-      return;
-    }
-
-    File[] sessionFiles = sessionDirectory.listFiles();
-
-    if (sessionFiles == null || sessionFiles.length == 0) {
-      Log.w(TAG, "No session files found in: " + sessionDirectory.getAbsolutePath());
-      return;
-    }
-
-    String originalSuffix = buildSessionSuffix(originalSubscriptionId);
-    String targetSuffix = buildSessionSuffix(subscriptionId);
-
-    for (File sessionFile : sessionFiles) {
-      if (sessionFile == null || !sessionFile.isFile()) {
+  private static boolean moveSessionsToSubscriptionId(@NonNull Context context, int source, int destination) {
+    File directory = SMSecureSessionStore.getSessionDirectory(context);
+    if (!directory.exists() || !directory.isDirectory()) return false;
+    File[] files = directory.listFiles();
+    if (files == null) return false;
+    boolean success = true;
+    String sourceSuffix = source == INVALID_SUBSCRIPTION_ID ? "" : "." + source;
+    for (File file : files) {
+      if (file == null || !file.isFile()) continue;
+      String name = file.getName();
+      String base = name;
+      if (!sourceSuffix.isEmpty()) {
+        if (!name.endsWith(sourceSuffix)) continue;
+        base = name.substring(0, name.length() - sourceSuffix.length());
+      }
+      // Only canonical numeric recipient names are migration candidates.
+      if (!base.matches("[1-9][0-9]*")) continue;
+      try {
+        if (Long.parseLong(base) <= 0) continue;
+      } catch (NumberFormatException ignored) {
         continue;
       }
-
-      String sourcePath = sessionFile.getAbsolutePath();
-      String targetPath = buildTargetSessionPath(sourcePath, originalSuffix, targetSuffix, originalSubscriptionId);
-
-      if (targetPath == null) {
-        continue;
-      }
-
-      if (sourcePath.equals(targetPath)) {
-        continue;
-      }
-
-      File targetFile = new File(targetPath);
-
-      if (targetFile.exists()) {
-        Log.w(TAG, "Target session file already exists, skipping move: " + targetPath);
-        continue;
-      }
-
-      Log.w(TAG, "Moving session " + sourcePath + " to " + targetPath);
-
-      if (sessionFile.renameTo(targetFile)) {
-        Log.w(TAG, "Session moved successfully");
-      } else {
-        Log.w(TAG, "Failed to move session file");
+      File target = new File(file.getAbsolutePath().substring(0, file.getAbsolutePath().length() - name.length()) + base + "." + destination);
+      if (target.exists() || !file.renameTo(target)) {
+        Log.w(TAG, "Session migration collision or rename failure");
+        success = false;
       }
     }
-  }
-
-  private static String buildSessionSuffix(int subscriptionId) {
-    return subscriptionId != INVALID_SUBSCRIPTION_ID ? "." + subscriptionId : "";
-  }
-
-  private static String buildTargetSessionPath(@NonNull String sourcePath,
-                                               @NonNull String originalSuffix,
-                                               @NonNull String targetSuffix,
-                                               int originalSubscriptionId) {
-    if (originalSubscriptionId == INVALID_SUBSCRIPTION_ID) {
-      if (!sourcePath.endsWith(targetSuffix)) {
-        return sourcePath + targetSuffix;
-      }
-
-      return null;
-    }
-
-    if (!originalSuffix.isEmpty() && sourcePath.endsWith(originalSuffix)) {
-      return sourcePath.substring(0, sourcePath.length() - originalSuffix.length()) + targetSuffix;
-    }
-
-    return null;
+    return success;
   }
 
   public static void generateKeysIfDoNotExist(@NonNull Context context,
@@ -209,7 +158,12 @@ public final class DualSimUtil {
         continue;
       }
 
-      if (!IdentityKeyUtil.hasIdentityKey(appContext, subscriptionId)) {
+      SharedPreferences preferences = appContext.getSharedPreferences(MasterSecretUtil.PREFERENCES_NAME, 0);
+      boolean hasPublic = preferences.contains(IdentityKeyUtil.getIdentityPublicKeyDjbPref(subscriptionId));
+      boolean hasPrivate = preferences.contains(IdentityKeyUtil.getIdentityPrivateKeyDjbPref(subscriptionId));
+      if (hasPublic != hasPrivate) {
+        Log.w(TAG, "Skipping key generation for incomplete identity in app subscription ID " + subscriptionId);
+      } else if (!hasPublic) {
         Log.w(TAG, "Generating identity keys for app subscription ID " + subscriptionId);
         IdentityKeyUtil.generateIdentityKeys(appContext, masterSecret, subscriptionId, displayNotification);
       }

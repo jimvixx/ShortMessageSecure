@@ -686,6 +686,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Uvítací obrázok</string>
   <string name="recipient_preferences__muted_when_blocked">Stlmené pri blokovaní</string>
+  <string name="silence_restore_ambiguous_warning">Nie je možné určiť priradenie predplatného zálohy. Chcete pokračovať bez zmeny? Vaša predchádzajúca identita alebo zabezpečené konverzácie môžu byť nedostupné.</string>
+  <string name="silence_restore_association_confirmation">Chcete priradiť aktuálne predplatné %1$d k záložnej identite pre predplatné %2$d? Uložené nastavenia odosielania pre túto identitu budú vymazané.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Chcete pokračovať v používaní existujúceho priradenia medzi aktuálnym predplatným %1$d a záložnou identitou %2$d? Uložené nastavenia odosielania zostanú nezmenené.</string>
   <string name="sms_delivery_interworking_error">Doručenie zlyhalo: prepojenie sietí nie je dostupné (0x45).</string>
   <string name="sms_delivery_network_error">Doručenie zlyhalo: stavový kód siete %1$d.</string>
   <string name="WelcomeActivity_action_required">Je potrebné vykonať akciu!</string>

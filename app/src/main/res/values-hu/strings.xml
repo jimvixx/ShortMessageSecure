@@ -660,6 +660,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Üdvözlő kép</string>
   <string name="recipient_preferences__muted_when_blocked">Blokkoláskor elnémítva</string>
+  <string name="silence_restore_ambiguous_warning">A biztonsági mentéshez tartozó előfizetés nem határozható meg. Folytatja a módosítás nélkül? Előfordulhat, hogy korábbi azonosítója vagy titkos beszélgetései nem lesznek elérhetők.</string>
+  <string name="silence_restore_association_confirmation">Összekapcsolja az aktuális előfizetést %1$d a %2$d előfizetés biztonsági mentési azonosítójával? Az adott azonosítóhoz mentett küldési beállítások törlődnek.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Szeretné továbbra is használni a jelenlegi előfizetés %1$d és a tartalék azonosító %2$d közötti meglévő társítást? A mentett küldési beállítások változatlanok maradnak.</string>
   <string name="sms_delivery_interworking_error">Sikertelen kézbesítés: a hálózatok közötti kapcsolat nem érhető el (0x45).</string>
   <string name="sms_delivery_network_error">Sikertelen kézbesítés: hálózati állapotkód %1$d.</string>
   <string name="WelcomeActivity_action_required">Művelet szükséges!</string>

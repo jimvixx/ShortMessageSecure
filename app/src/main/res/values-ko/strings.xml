@@ -647,6 +647,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">환영 이미지</string>
   <string name="recipient_preferences__muted_when_blocked">차단 시 음소거됨</string>
+  <string name="silence_restore_ambiguous_warning">백업 구독 연결을 확인할 수 없습니다. 변경하지 않고 계속하시겠습니까? 이전 신원 정보나 보안 대화가 사용 불가능할 수 있습니다.</string>
+  <string name="silence_restore_association_confirmation">현재 구독 %1$d을 구독 %2$d의 백업 ID와 연결하시겠습니까? 해당 ID에 저장된 발신 설정이 모두 삭제됩니다.</string>
+  <string name="silence_restore_association_unchanged_confirmation">현재 구독 %1$d과 백업 ID %2$d 간의 기존 연결을 계속 사용하시겠습니까? 저장된 전송 설정은 변경되지 않습니다.</string>
   <string name="sms_delivery_interworking_error">전달 실패: 네트워크 간 상호 연결을 사용할 수 없습니다 (0x45).</string>
   <string name="sms_delivery_network_error">전달 실패: 네트워크 상태 코드 %1$d.</string>
   <string name="WelcomeActivity_action_required">조치가 필요합니다!</string>

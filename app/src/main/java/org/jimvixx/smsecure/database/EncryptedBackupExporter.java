@@ -155,12 +155,36 @@ public class EncryptedBackupExporter {
   // IMPORT (STAGE NOW, APPLY ON NEXT START)
   // -------------------------
 
-  public static void stageImportFromUri(@NonNull Context context, @NonNull Uri inputUri) throws IOException {
+  public static synchronized void stageImportFromUri(@NonNull Context context, @NonNull Uri inputUri) throws IOException {
+    stageImport(context, inputUri, null, null, null, null);
+  }
+
+  /** Called after extraction and validation, before a pending restore is published. */
+  public interface PreparedRestoreCheck {
+    void verifyAndPrepare(File stagingRoot) throws IOException;
+  }
+
+  /** Consumes the supplied prepared stream once and validates it before publishing. */
+  public static synchronized void stagePreparedImport(@NonNull Context context, @NonNull InputStream input,
+                                                      @NonNull PreparedRestoreCheck check) throws IOException {
+    stageImport(context, null, input, check, null, null);
+  }
+
+  public static synchronized void stagePreparedImport(@NonNull Context context, @NonNull InputStream input,
+      @NonNull PreparedRestoreCheck check, @NonNull java.util.concurrent.atomic.AtomicBoolean cancelled,
+      @NonNull java.util.concurrent.atomic.AtomicBoolean committed) throws IOException {
+    if (cancelled == null || committed == null) throw new IOException("Invalid restore operation state");
+    stageImport(context,null,input,check,cancelled,committed);
+  }
+
+  private static void stageImport(Context context, Uri inputUri, InputStream preparedInput,
+                                  PreparedRestoreCheck check, java.util.concurrent.atomic.AtomicBoolean cancelled,
+                                  java.util.concurrent.atomic.AtomicBoolean committed) throws IOException {
     File stagingRoot = getStagingRoot(context);
 
     File marker = getMarkerFile(context);
-    // An interrupted/failed attempt must never leave an applicable partial restore.
-    if (marker.exists() && !marker.delete()) throw new IOException("Cannot clear pending restore marker");
+    // A prior pending restore must remain available until applied or explicitly handled.
+    if (marker.exists()) throw new IOException("A restore is already pending");
     boolean staged = false;
     try {
       deleteRecursive(stagingRoot);
@@ -169,7 +193,7 @@ public class EncryptedBackupExporter {
       }
 
       // Extract ZIP into stagingRoot with strong validation.
-      try (InputStream is = context.getContentResolver().openInputStream(inputUri)) {
+      try (InputStream is = preparedInput != null ? preparedInput : context.getContentResolver().openInputStream(inputUri)) {
         if (is == null) throw new IOException("openInputStream() returned null for: " + inputUri);
 
         try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(is))) {
@@ -234,6 +258,9 @@ public class EncryptedBackupExporter {
 
             zis.closeEntry();
           }
+          // ZipInputStream stops at the central directory; consume the remaining
+          // source bytes so a digest covers the complete archive.
+          if (preparedInput != null) while (is.read(buffer) != -1) checkImportCancelled();
         }
       }
 
@@ -245,16 +272,27 @@ public class EncryptedBackupExporter {
         throw new IOException("Staged restore does not look like a valid SMSecure backup (missing core files).");
       }
 
-      // Create marker
       checkImportCancelled();
-      writeSmallTextFile(marker, "staged=" + stagingRoot.getAbsolutePath());
-      Log.i(TAG, "Restore staged at: " + stagingRoot.getAbsolutePath());
+      if (check != null) check.verifyAndPrepare(stagingRoot);
+      checkImportCancelled();
+      if (cancelled == null) publishRestoreMarker(marker, "staged=" + stagingRoot.getAbsolutePath());
+      else synchronized (cancelled) {
+        if (cancelled.get()) throw new IOException("Restore cancelled");
+        checkImportCancelled();
+        publishRestoreMarker(marker, "staged=" + stagingRoot.getAbsolutePath());
+        committed.set(true);
+      }
       staged = true;
+      Log.i(TAG, "Restore staged at: " + stagingRoot.getAbsolutePath());
     } finally {
       if (!staged) {
-        deleteRecursive(stagingRoot);
-        //noinspection ResultOfMethodCallIgnored
-        marker.delete();
+        // Preserve the original staging failure while trying to remove partial data.
+        try {
+          // Never delete a marker belonging to another pending operation.
+          if (!marker.exists()) deleteRecursive(stagingRoot);
+        } catch (IOException cleanup) {
+          Log.w(TAG, "Could not clean incomplete restore", cleanup);
+        }
       }
     }
   }
@@ -263,58 +301,54 @@ public class EncryptedBackupExporter {
     if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Restore cancelled");
   }
 
-  public static void applyPendingRestoreIfAny(@NonNull Context context) {
+  /** Returns false when a pending restore could not be applied or acknowledged. */
+  public static synchronized boolean applyPendingRestoreIfAny(@NonNull Context context) {
     File marker = getMarkerFile(context);
     File stagingRoot = getStagingRoot(context);
+    if (marker.exists() && !marker.isFile()) {
+      Log.w(TAG, "Pending restore marker is not a file");
+      return false;
+    }
     if (!marker.isFile()) {
-      // Process death before handoff leaves no marker: this staging is not applicable.
-      deleteRecursive(stagingRoot);
-      return;
-    }
-
-    File parentDir;
-    try {
-      parentDir = getAppDataParentDir(context);
-    } catch (IOException e) {
-      Log.w(TAG, "applyPendingRestore: cannot resolve app data dir", e);
-      return;
-    }
-
-    if (!stagingRoot.exists() || !stagingRoot.isDirectory()) {
-      Log.w(TAG, "applyPendingRestore: staging dir missing; deleting marker");
-      // best effort cleanup
-      //noinspection ResultOfMethodCallIgnored
-      marker.delete();
-      return;
+      try {
+        deleteRecursive(stagingRoot);
+      } catch (IOException e) {
+        Log.w(TAG, "Could not clean abandoned restore staging", e);
+      }
+      return true;
     }
 
     try {
+      File parentDir = getAppDataParentDir(context);
+      if (!stagingRoot.isDirectory()) throw new IOException("Pending restore staging missing");
+      if (!new File(stagingRoot, "databases/messages.db").isFile() &&
+              !new File(stagingRoot, "shared_prefs/org.jimvixx.smsecure_preferences.xml").isFile()) {
+        throw new IOException("Pending restore core data missing");
+      }
       Log.i(TAG, "Applying staged restore...");
-
       for (String top : INCLUDED_TOP_LEVEL_DIRS) {
         File staged = new File(stagingRoot, top);
         if (!staged.exists()) continue;
-
         File target = new File(parentDir, top);
-
-        if (target.exists()) deleteRecursive(target);
-        if (!target.mkdirs() && !target.exists()) {
-          throw new IOException("Failed to create target dir: " + target.getAbsolutePath());
+        deleteRecursive(target);
+        if (!target.mkdirs() && !target.isDirectory()) {
+          throw new IOException("Failed to create restore target directory");
         }
         copyRecursive(staged, target);
       }
-
-      // Cleanup
-      deleteRecursive(stagingRoot);
-      //noinspection ResultOfMethodCallIgnored
-      marker.delete();
-
+      // Keep staging intact until completion has been acknowledged. A failed
+      // acknowledgement leaves both marker and payload available for retry.
+      if (!marker.delete()) throw new IOException("Cannot clear pending restore marker");
+      try {
+        deleteRecursive(stagingRoot);
+      } catch (IOException cleanup) {
+        Log.w(TAG, "Could not clean completed restore staging", cleanup);
+      }
       Log.i(TAG, "Staged restore applied successfully.");
-
-    } catch (Throwable t) {
-      Log.w(TAG, "Failed to apply staged restore", t);
-      // Keep marker so user can retry by restarting, but don't loop forever if staging is broken.
-      // You can decide: either keep marker or delete it. I keep it for now.
+      return true;
+    } catch (IOException | RuntimeException e) {
+      Log.w(TAG, "Failed to apply staged restore", e);
+      return false;
     }
   }
 
@@ -366,7 +400,7 @@ public class EncryptedBackupExporter {
   private static void copyRecursive(@NonNull File from, @NonNull File to) throws IOException {
     if (from.isDirectory()) {
       File[] children = from.listFiles();
-      if (children == null) return;
+      if (children == null) throw new IOException("Cannot list restore directory");
       for (File c : children) {
         File dest = new File(to, c.getName());
         if (c.isDirectory()) {
@@ -396,29 +430,35 @@ public class EncryptedBackupExporter {
     }
   }
 
-  private static void deleteRecursive(@NonNull File f) {
+  private static void deleteRecursive(@NonNull File f) throws IOException {
     if (!f.exists()) return;
     if (f.isDirectory()) {
       File[] children = f.listFiles();
-      if (children != null) {
-        for (File c : children) deleteRecursive(c);
+      if (children == null) throw new IOException("Cannot list directory for deletion");
+      for (File c : children) deleteRecursive(c);
+    }
+    if (!f.delete()) throw new IOException("Cannot delete restore path");
+  }
+
+  private static void publishRestoreMarker(@NonNull File marker, @NonNull String content) throws IOException {
+    File parent = marker.getParentFile();
+    if (parent == null || (!parent.isDirectory() && !parent.mkdirs())) {
+      throw new IOException("Cannot create restore marker directory");
+    }
+    File temporary = File.createTempFile("restore-marker-", ".tmp", parent);
+    try {
+      try (FileOutputStream stream = new FileOutputStream(temporary)) {
+        stream.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        stream.flush();
       }
-    }
-    //noinspection ResultOfMethodCallIgnored
-    f.delete();
-  }
-
-  private static void writeSmallTextFile(@NonNull File file, @NonNull String content) throws IOException {
-    File parent = file.getParentFile();
-    if (parent != null && !parent.exists() && !parent.mkdirs()) {
-      throw new IOException("Failed to create parent dir for marker: " + parent.getAbsolutePath());
-    }
-    try (FileOutputStream fos = new FileOutputStream(file)) {
-      fos.write(content.getBytes());
-      fos.flush();
+      checkImportCancelled();
+      if (marker.exists() || !temporary.renameTo(marker)) {
+        throw new IOException("Cannot publish restore marker");
+      }
+    } finally {
+      if (temporary.exists() && !temporary.delete()) Log.w(TAG, "Cannot clean temporary restore marker");
     }
   }
-
   private static void closeQuietly(@Nullable Closeable c) {
     if (c == null) return;
     try {
@@ -427,4 +467,5 @@ public class EncryptedBackupExporter {
       Log.w(TAG, "closeQuietly() ignored:", t);
     }
   }
+
 }

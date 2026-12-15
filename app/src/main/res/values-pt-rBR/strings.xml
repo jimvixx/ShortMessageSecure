@@ -673,6 +673,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagem de boas-vindas</string>
   <string name="recipient_preferences__muted_when_blocked">Silenciado quando bloqueado</string>
+  <string name="silence_restore_ambiguous_warning">Não é possível determinar a associação da assinatura de backup. Deseja continuar sem alterá-la? Sua identidade anterior ou suas conversas seguras podem ficar indisponíveis.</string>
+  <string name="silence_restore_association_confirmation">Deseja associar a assinatura atual %1$d à identidade de backup da assinatura %2$d? As opções de envio salvas para essa identidade serão apagadas.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Deseja continuar usando a associação existente entre a assinatura atual %1$d e a identidade de backup %2$d? As opções de envio salvas permanecerão inalteradas.</string>
   <string name="sms_delivery_interworking_error">Falha na entrega: interconexão entre redes indisponível (0x45).</string>
   <string name="sms_delivery_network_error">Falha na entrega: código de status da rede %1$d.</string>
   <string name="WelcomeActivity_action_required">Ação necessária!</string>

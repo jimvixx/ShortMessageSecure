@@ -673,6 +673,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagine de bun venit</string>
   <string name="recipient_preferences__muted_when_blocked">Silențios când este blocat</string>
+  <string name="silence_restore_ambiguous_warning">Nu se poate stabili asocierea abonamentului de backup. Doriți să continuați fără a modifica setările? Este posibil ca identitatea dvs. anterioară sau conversațiile securizate să nu fie disponibile.</string>
+  <string name="silence_restore_association_confirmation">Doriți să asociați abonamentul curent %1$d cu identitatea de rezervă pentru abonamentul %2$d? Opțiunile de trimitere salvate pentru acea identitate vor fi șterse.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Doriți să continuați să utilizați asocierea existentă între abonamentul curent %1$d și identitatea de rezervă %2$d? Opțiunile de trimitere salvate vor rămâne neschimbate.</string>
   <string name="sms_delivery_interworking_error">Livrare eșuată: interconectarea rețelelor nu este disponibilă (0x45).</string>
   <string name="sms_delivery_network_error">Livrare eșuată: cod de stare al rețelei %1$d.</string>
   <string name="WelcomeActivity_action_required">Acțiune necesară!</string>
