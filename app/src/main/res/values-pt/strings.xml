@@ -384,6 +384,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Partilhar registo</string>
   <string name="log_submit__collecting_logs">A recolher registos…</string>
+  <string name="log_submit__consent_disclosure">Enviar informações de diagnóstico para resolução de problemas? O relatório pode incluir informações sobre a aplicação e o dispositivo, mapeamentos de subscrições SIM, presença de chaves de identidade e contagens de sessões.\n\nOs relatórios de diagnóstico enviados são automaticamente eliminados no prazo de 14 dias.</string>
   <string name="log_submit__interrupted">O resultado do envio anterior não está disponível. Reabra a opção «Enviar registo» se pretender enviar um novo relatório.</string>
   <string name="log_submit__log_collect_failed">Falha na recolha do registo.</string>
   <string name="log_submit__log_save_failed">Não foi possível guardar o registo.</string>

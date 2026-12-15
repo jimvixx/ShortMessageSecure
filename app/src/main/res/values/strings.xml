@@ -414,6 +414,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Share log</string>
     <string name="log_submit__collecting_logs">Collecting log…</string>
+    <string name="log_submit__consent_disclosure">Send diagnostic information for troubleshooting? The report may include app and device information, SIM subscription mappings, identity key presence, and session counts.\n\nSubmitted diagnostic reports are automatically deleted within 14 days.</string>
     <string name="log_submit__interrupted">The previous upload result is unavailable. Reopen Submit log if you want to send a new report.</string>
     <string name="log_submit__log_collect_failed">Failed to collect log.</string>
     <string name="log_submit__log_save_failed">Could not save the log.</string>

@@ -366,6 +366,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">分享日志</string>
     <string name="log_submit__collecting_logs">正在收集日志……</string>
+    <string name="log_submit__consent_disclosure">是否发送诊断信息以协助故障排除？该报告可能包含应用和设备信息、SIM 订阅映射、身份密钥存在情况以及会话计数。\n\n已提交的诊断报告将在 14 天内自动删除。</string>
     <string name="log_submit__interrupted">无法获取之前的上传结果。如需发送新报告，请重新打开“提交日志”。</string>
     <string name="log_submit__log_collect_failed">无法收集日志。</string>
     <string name="log_submit__log_save_failed">无法保存日志。</string>

@@ -393,6 +393,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Udostępnij dziennik</string>
   <string name="log_submit__collecting_logs">Gromadzenie logów…</string>
+  <string name="log_submit__consent_disclosure">Czy chcesz wysłać informacje diagnostyczne w celu rozwiązania problemu? Raport może zawierać informacje o aplikacji i urządzeniu, powiązania abonamentów SIM, obecność klucza tożsamości oraz liczbę sesji.\n\nPrzesłane raporty diagnostyczne są automatycznie usuwane w ciągu 14 dni.</string>
   <string name="log_submit__interrupted">Wynik poprzedniego przesłania jest niedostępny. Otwórz ponownie okno „Prześlij dziennik”, jeśli chcesz wysłać nowy raport.</string>
   <string name="log_submit__log_collect_failed">Nie udało się zebrać logów.</string>
   <string name="log_submit__log_save_failed">Nie udało się zapisać dziennika.</string>

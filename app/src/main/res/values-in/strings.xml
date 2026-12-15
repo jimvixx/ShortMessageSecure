@@ -366,6 +366,7 @@
 <!--log_submit-->
 <string name="log_submit__button_share_logs">Bagikan log</string>
 <string name="log_submit__collecting_logs">Mengumpulkan log…</string>
+<string name="log_submit__consent_disclosure">Apakah Anda ingin mengirimkan informasi diagnostik untuk pemecahan masalah? Laporan tersebut mungkin mencakup informasi aplikasi dan perangkat, pemetaan langganan SIM, keberadaan kunci identitas, dan jumlah sesi.\n\nLaporan diagnostik yang dikirimkan akan dihapus secara otomatis dalam waktu 14 hari.</string>
 <string name="log_submit__interrupted">Hasil pengunggahan sebelumnya tidak tersedia. Buka kembali "Kirim Log" jika Anda ingin mengirim laporan baru.</string>
 <string name="log_submit__log_collect_failed">Gagal mengumpulkan log.</string>
 <string name="log_submit__log_save_failed">Tidak dapat menyimpan log.</string>

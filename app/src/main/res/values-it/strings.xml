@@ -384,6 +384,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Condividi log</string>
     <string name="log_submit__collecting_logs">Raccolta dei log…</string>
+    <string name="log_submit__consent_disclosure">Inviare informazioni diagnostiche per la risoluzione dei problemi? Il rapporto potrebbe includere informazioni sull’app e sul dispositivo, le associazioni dell’abbonamento SIM, la presenza di chiavi di identità e il numero di sessioni.\n\nI rapporti diagnostici inviati vengono automaticamente eliminati entro 14 giorni.</string>
     <string name="log_submit__interrupted">Il risultato del caricamento precedente non è disponibile. Riapri "Invia log" se desideri inviare un nuovo rapporto.</string>
     <string name="log_submit__log_collect_failed">Impossibile raccogliere il log.</string>
     <string name="log_submit__log_save_failed">Impossibile salvare il log.</string>

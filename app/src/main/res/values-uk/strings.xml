@@ -393,6 +393,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Поділитися журналом</string>
     <string name="log_submit__collecting_logs">Збирання журналу…</string>
+    <string name="log_submit__consent_disclosure">Надіслати діагностичну інформацію для усунення несправностей? Звіт може містити інформацію про додаток та пристрій, зіставлення ідентифікаторів SIM-підписок, відомості про наявність ключів ідентифікації та кількість сеансів.\n\nНадіслані діагностичні звіти автоматично видаляються протягом 14 днів.</string>
     <string name="log_submit__interrupted">Результат попереднього завантаження недоступний. Щоб надіслати новий звіт, повторно відкрийте надсилання логу.</string>
     <string name="log_submit__log_collect_failed">Не вдалося зібрати журнал.</string>
     <string name="log_submit__log_save_failed">Не вдалося зберегти лог.</string>

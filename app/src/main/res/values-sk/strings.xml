@@ -393,6 +393,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Zdieľať protokol</string>
   <string name="log_submit__collecting_logs">Zbieranie protokolov…</string>
+  <string name="log_submit__consent_disclosure">Chcete odoslať diagnostické informácie na účely riešenia problémov? Správa môže obsahovať informácie o aplikácii a zariadení, priradenia SIM predplatného, prítomnosť identifikačného kľúča a počet relácií.\n\nOdoslané diagnostické správy sa automaticky vymažú do 14 dní.</string>
   <string name="log_submit__interrupted">Výsledok predchádzajúceho odoslania nie je k dispozícii. Ak chcete odoslať novú správu, znovu otvorte okno „Odoslať protokol“.</string>
   <string name="log_submit__log_collect_failed">Zber protokolu sa nepodaril.</string>
   <string name="log_submit__log_save_failed">Protokol sa nepodarilo uložiť.</string>

@@ -384,6 +384,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Partajare jurnal</string>
   <string name="log_submit__collecting_logs">Colectare jurnal…</string>
+  <string name="log_submit__consent_disclosure">Doriți să trimiteți informații de diagnosticare pentru rezolvarea problemelor? Raportul poate include informații despre aplicație și dispozitiv, corespondențele abonamentelor SIM, prezența cheilor de identitate și numărul de sesiuni.\n\nRapoartele de diagnosticare trimise sunt șterse automat în termen de 14 zile.</string>
   <string name="log_submit__interrupted">Rezultatul încărcării anterioare nu este disponibil. Deschideți din nou „Trimite jurnal” dacă doriți să trimiteți un nou raport.</string>
   <string name="log_submit__log_collect_failed">Colectarea jurnalului a eșuat.</string>
   <string name="log_submit__log_save_failed">Nu s-a putut salva jurnalul.</string>

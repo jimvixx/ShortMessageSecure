@@ -375,6 +375,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Napló megosztása</string>
   <string name="log_submit__collecting_logs">Naplók gyűjtése…</string>
+  <string name="log_submit__consent_disclosure">Elküldi a hibaelhárításhoz szükséges diagnosztikai információkat? A jelentés tartalmazhat alkalmazás- és eszközadatokat, SIM-előfizetési hozzárendeléseket, azonosító kulcs jelenlétét és a munkamenetek számát.\n\nA beküldött diagnosztikai jelentéseket 14 napon belül automatikusan törlik.</string>
   <string name="log_submit__interrupted">Az előző feltöltés eredménye nem érhető el. Ha új jelentést szeretne elküldeni, nyissa meg újra a „Napló elküldése” menüpontot.</string>
   <string name="log_submit__log_collect_failed">A napló gyűjtése sikertelen.</string>
   <string name="log_submit__log_save_failed">A napló mentése nem sikerült.</string>

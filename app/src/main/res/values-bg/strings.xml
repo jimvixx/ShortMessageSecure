@@ -375,6 +375,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Споделяне на лог</string>
     <string name="log_submit__collecting_logs">Събиране на лог…</string>
+    <string name="log_submit__consent_disclosure">Да се изпрати диагностична информация за отстраняване на проблеми? Докладът може да включва информация за приложението и устройството, съответствия на SIM абонамента, наличие на ключ за идентификация и брой сесии.\n\nИзпратените диагностични доклади се изтриват автоматично в рамките на 14 дни.</string>
     <string name="log_submit__interrupted">Резултатът от предишното качване не е наличен. Отворете отново „Изпращане на лог“, ако искате да изпратите нов отчет.</string>
     <string name="log_submit__log_collect_failed">Неуспешно събиране на лог.</string>
     <string name="log_submit__log_save_failed">Не е възможно да се запише логът.</string>

@@ -384,6 +384,7 @@
 <!--log_submit-->
 <string name="log_submit__button_share_logs">Dalīties ar žurnālu</string>
 <string name="log_submit__collecting_logs">Vācu žurnālus…</string>
+<string name="log_submit__consent_disclosure">Vai nosūtīt diagnostisko informāciju problēmu novēršanai? Ziņojumā var būt iekļauta informācija par lietotni un ierīci, SIM abonementu saistības, identitātes atslēgas klātbūtne un sesiju skaits.\n\nNosūtītie diagnostiskie ziņojumi tiek automātiski dzēsti 14 dienu laikā.</string>
 <string name="log_submit__interrupted">Iepriekšējais augšupielādes rezultāts nav pieejams. Atveriet loga nosūtīšanu no jauna, ja vēlaties nosūtīt jaunu ziņojumu.</string>
 <string name="log_submit__log_collect_failed">Neizdevās savākt žurnālu.</string>
 <string name="log_submit__log_save_failed">Neizdevās saglabāt žurnālu.</string>

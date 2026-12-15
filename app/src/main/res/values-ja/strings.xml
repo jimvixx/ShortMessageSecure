@@ -366,6 +366,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">ログを共有</string>
   <string name="log_submit__collecting_logs">ログを収集中…</string>
+  <string name="log_submit__consent_disclosure">トラブルシューティングのために診断情報を送信しますか？ レポートには、アプリやデバイスの情報、SIM契約のマッピング、IDキーの有無、セッション数などが含まれる場合があります。\n\n送信された診断レポートは、14日以内に自動的に削除されます。</string>
   <string name="log_submit__interrupted">前回のアップロード結果を確認できません。新しいレポートを送信する場合は、「ログの送信」を再度開いてください。</string>
   <string name="log_submit__log_collect_failed">ログの収集に失敗しました。</string>
   <string name="log_submit__log_save_failed">ログを保存できませんでした。</string>

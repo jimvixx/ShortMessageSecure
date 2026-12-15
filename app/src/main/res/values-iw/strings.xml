@@ -384,6 +384,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">שתף יומן</string>
     <string name="log_submit__collecting_logs">איסוף יומנים…</string>
+    <string name="log_submit__consent_disclosure">האם לשלוח מידע אבחוני לצורך פתרון בעיות? הדוח עשוי לכלול מידע על האפליקציה והמכשיר, מיפויי מנויים ל-SIM, נוכחות מפתח זהות ומספר הפעלות.\n\nדוחות אבחוניים שנשלחו נמחקים אוטומטית תוך 14 ימים.</string>
     <string name="log_submit__interrupted">תוצאת ההעלאה הקודמת אינה זמינה. פתח מחדש את ’שלח יומן’ אם ברצונך לשלוח דוח חדש.</string>
     <string name="log_submit__log_collect_failed">לא ניתן לאסוף את היומן.</string>
     <string name="log_submit__log_save_failed">לא ניתן לשמור את היומן.</string>

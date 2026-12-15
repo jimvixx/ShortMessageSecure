@@ -393,6 +393,7 @@
 <!--log_submit-->
 <string name="log_submit__button_share_logs">Dalytis žurnalu</string>
 <string name="log_submit__collecting_logs">Renkama žurnalo informacija…</string>
+<string name="log_submit__consent_disclosure">Ar siųsti diagnostinę informaciją trikčių šalinimui? Ataskaitoje gali būti pateikta informacija apie programą ir įrenginį, SIM abonementų susiejimus, tapatybės raktų buvimą ir sesijų skaičių.\n\nPateiktos diagnostinės ataskaitos automatiškai ištrinamos per 14 dienų.</string>
 <string name="log_submit__interrupted">Ankstesnio įkėlimo rezultatas nėra prieinamas. Jei norite išsiųsti naują ataskaitą, vėl atidarykite „Pateikti žurnalą“.</string>
 <string name="log_submit__log_collect_failed">Nepavyko surinkti žurnalo.</string>
 <string name="log_submit__log_save_failed">Nepavyko išsaugoti žurnalo.</string>

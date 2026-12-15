@@ -375,6 +375,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Protokoll teilen</string>
     <string name="log_submit__collecting_logs">Protokolle werden gesammelt…</string>
+    <string name="log_submit__consent_disclosure">Diagnosedaten zur Fehlerbehebung senden? Der Bericht kann App- und Geräteinformationen, SIM-Abonnement-Zuordnungen, das Vorhandensein von Identitätsschlüsseln und die Anzahl der Sitzungen enthalten.\n\nÜbermittelte Diagnoseberichte werden innerhalb von 14 Tagen automatisch gelöscht.</string>
     <string name="log_submit__interrupted">Das Ergebnis des letzten Uploads ist nicht verfügbar. Öffnen Sie „Log übermitteln“ erneut, wenn Sie einen neuen Bericht senden möchten.</string>
     <string name="log_submit__log_collect_failed">Das Sammeln des Protokolls ist fehlgeschlagen.</string>
     <string name="log_submit__log_save_failed">Das Protokoll konnte nicht gespeichert werden.</string>

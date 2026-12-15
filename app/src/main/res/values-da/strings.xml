@@ -375,6 +375,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Del log</string>
   <string name="log_submit__collecting_logs">Indsamler log…</string>
+  <string name="log_submit__consent_disclosure">Vil du sende diagnostiske oplysninger til fejlfinding? Rapporten kan indeholde oplysninger om appen og enheden, tilknytninger til SIM-abonnementer, tilstedeværelse af identitetsnøgle og antal sessioner.\n\nIndsendte diagnostiske rapporter slettes automatisk inden for 14 dage.</string>
   <string name="log_submit__interrupted">Resultatet af den forrige upload er ikke tilgængeligt. Åbn "Send log" igen, hvis du vil sende en ny rapport.</string>
   <string name="log_submit__log_collect_failed">Det lykkedes ikke at indsamle log.</string>
   <string name="log_submit__log_save_failed">Det var ikke muligt at gemme loggen.</string>

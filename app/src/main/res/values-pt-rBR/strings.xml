@@ -384,6 +384,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Compartilhar log</string>
   <string name="log_submit__collecting_logs">Coletando log…</string>
+  <string name="log_submit__consent_disclosure">Enviar informações de diagnóstico para solução de problemas? O relatório pode incluir informações sobre o aplicativo e o dispositivo, mapeamentos de assinaturas de SIM, presença de chave de identidade e contagem de sessões.\n\nOs relatórios de diagnóstico enviados são excluídos automaticamente em até 14 dias.</string>
   <string name="log_submit__interrupted">O resultado do envio anterior não está disponível. Reabra “Enviar log” se quiser enviar um novo relatório.</string>
   <string name="log_submit__log_collect_failed">Falha na coleta do log.</string>
   <string name="log_submit__log_save_failed">Não foi possível salvar o log.</string>

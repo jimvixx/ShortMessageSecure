@@ -384,6 +384,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Compartir registro</string>
   <string name="log_submit__collecting_logs">Recopilando registros…</string>
+  <string name="log_submit__consent_disclosure">¿Desea enviar información de diagnóstico para la resolución de problemas? El informe puede incluir información sobre la aplicación y el dispositivo, asignaciones de suscripciones SIM, presencia de claves de identidad y recuentos de sesiones.\n\nLos informes de diagnóstico enviados se eliminan automáticamente en un plazo de 14 días.</string>
   <string name="log_submit__interrupted">El resultado de la última carga no está disponible. Vuelve a abrir «Enviar registro» si quieres enviar un nuevo informe.</string>
   <string name="log_submit__log_collect_failed">No se ha podido recopilar el registro.</string>
   <string name="log_submit__log_save_failed">No se ha podido guardar el registro.</string>

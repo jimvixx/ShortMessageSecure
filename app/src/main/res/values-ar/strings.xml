@@ -411,6 +411,7 @@
 <!--log_submit-->
 <string name="log_submit__button_share_logs">مشاركة السجل</string>
 <string name="log_submit__collecting_logs">جمع السجلات…</string>
+<string name="log_submit__consent_disclosure">هل تريد إرسال معلومات تشخيصية لاستكشاف الأخطاء وإصلاحها؟ قد يتضمن التقرير معلومات عن التطبيق والجهاز، وتعيينات اشتراك بطاقة SIM، ووجود مفتاح الهوية، وعدد الجلسات.\n\nيتم حذف تقارير التشخيص المرسلة تلقائيًا في غضون 14 يومًا.</string>
 <string name="log_submit__interrupted">نتيجة التحميل السابقة غير متوفرة. أعد فتح «إرسال السجل» إذا كنت ترغب في إرسال تقرير جديد.</string>
 <string name="log_submit__log_collect_failed">فشل جمع السجل.</string>
 <string name="log_submit__log_save_failed">تعذر حفظ السجل.</string>

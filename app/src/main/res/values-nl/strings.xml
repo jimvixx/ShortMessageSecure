@@ -375,6 +375,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Log delen</string>
   <string name="log_submit__collecting_logs">Logboek verzamelen…</string>
+  <string name="log_submit__consent_disclosure">Diagnostische informatie verzenden voor probleemoplossing? Het rapport kan app- en apparaatinformatie, SIM-abonnementskoppelingen, de aanwezigheid van identiteitssleutels en het aantal sessies bevatten.\n\nIngediende diagnostische rapporten worden binnen 14 dagen automatisch verwijderd.</string>
   <string name="log_submit__interrupted">Het resultaat van de vorige upload is niet beschikbaar. Open ’Log indienen’ opnieuw als u een nieuw rapport wilt verzenden.</string>
   <string name="log_submit__log_collect_failed">Het verzamelen van het logboek is mislukt.</string>
   <string name="log_submit__log_save_failed">Het logboek kon niet worden opgeslagen.</string>

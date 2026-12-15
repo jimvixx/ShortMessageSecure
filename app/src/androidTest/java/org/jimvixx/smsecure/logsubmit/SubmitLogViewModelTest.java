@@ -35,15 +35,17 @@ import static org.junit.Assert.*;
 public class SubmitLogViewModelTest {
   @Test public void repeatedStartDoesNotRepeatUpload() throws Exception {
     AtomicInteger uploads = new AtomicInteger();
+    AtomicInteger collections = new AtomicInteger();
     CountDownLatch release = new CountDownLatch(1);
     SubmitLogViewModel model = model(new SavedStateHandle(), () -> {
-      assertTrue(release.await(5, TimeUnit.SECONDS)); return "test log";
+      collections.incrementAndGet(); assertTrue(release.await(5, TimeUnit.SECONDS)); return "test log";
     }, text -> { uploads.incrementAndGet(); return LogUploadResult.success("test", "id", "key", 1); }, true);
     onMain(() -> { model.start(); model.start(); });
     release.countDown();
     await(model);
     onMain(model::start);
     assertEquals(1, uploads.get());
+    assertEquals(1, collections.get());
     assertEquals(R.string.log_submit__log_uploaded_status, state(model).status);
     onMain(model::onCleared);
   }

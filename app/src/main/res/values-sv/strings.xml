@@ -375,6 +375,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Dela logg</string>
   <string name="log_submit__collecting_logs">Samlar in logg…</string>
+  <string name="log_submit__consent_disclosure">Vill du skicka diagnostisk information för felsökning? Rapporten kan innehålla information om appen och enheten, SIM-abonnemangsmappningar, förekomst av identitetsnycklar och antal sessioner.\n\nInskickade diagnostiska rapporter raderas automatiskt inom 14 dagar.</string>
   <string name="log_submit__interrupted">Resultatet från den senaste uppladdningen är inte tillgängligt. Öppna ”Skicka logg” igen om du vill skicka en ny rapport.</string>
   <string name="log_submit__log_collect_failed">Det gick inte att samla in loggen.</string>
   <string name="log_submit__log_save_failed">Det gick inte att spara loggen.</string>

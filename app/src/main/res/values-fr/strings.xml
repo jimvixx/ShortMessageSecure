@@ -384,6 +384,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Partager le journal</string>
     <string name="log_submit__collecting_logs">Collecte des journaux…</string>
+    <string name="log_submit__consent_disclosure">Envoyer des informations de diagnostic à des fins de dépannage ? Le rapport peut inclure des informations sur l’application et l’appareil, les correspondances d’abonnement SIM, la présence d’une clé d’identité et le nombre de sessions.\n\nLes rapports de diagnostic envoyés sont automatiquement supprimés dans un délai de 14 jours.</string>
     <string name="log_submit__interrupted">Le résultat du dernier envoi n’est pas disponible. Rouvrez la fenêtre « Envoyer le journal » si vous souhaitez envoyer un nouveau rapport.</string>
     <string name="log_submit__log_collect_failed">Échec de la collecte du journal.</string>
     <string name="log_submit__log_save_failed">Impossible d’enregistrer le journal.</string>

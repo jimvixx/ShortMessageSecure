@@ -393,6 +393,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Поделиться журналом</string>
     <string name="log_submit__collecting_logs">Сбор журнала…</string>
+    <string name="log_submit__consent_disclosure">Отправить диагностическую информацию для устранения неполадок? Отчет может содержать информацию о приложении и устройстве, сопоставления идентификаторов SIM-подписок, сведения о наличии ключей идентификации и количество сеансов.\n\nОтправленные диагностические отчеты автоматически удаляются в течение 14 дней.</string>
     <string name="log_submit__interrupted">Результат предыдущей загрузки недоступен. Чтобы отправить новый отчёт, повторно откройте отправку лога.</string>
     <string name="log_submit__log_collect_failed">Сбор журнала не удался.</string>
     <string name="log_submit__log_save_failed">Не удалось сохранить лог.</string>

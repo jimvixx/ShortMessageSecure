@@ -375,6 +375,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Günlüğü paylaş</string>
   <string name="log_submit__collecting_logs">Günlük toplanıyor…</string>
+  <string name="log_submit__consent_disclosure">Sorun giderme amacıyla tanılama bilgilerini göndermek ister misiniz? Rapor, uygulama ve cihaz bilgilerini, SIM abonelik eşlemelerini, kimlik anahtarı varlığını ve oturum sayılarını içerebilir.\n\nGönderilen tanılama raporları 14 gün içinde otomatik olarak silinir.</string>
   <string name="log_submit__interrupted">Önceki yükleme sonucuna erişilemiyor. Yeni bir rapor göndermek istiyorsanız "Günlüğü Gönder" seçeneğini yeniden açın.</string>
   <string name="log_submit__log_collect_failed">Günlüğü toplayamadı.</string>
   <string name="log_submit__log_save_failed">Günlük kaydedilemedi.</string>
