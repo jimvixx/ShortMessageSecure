@@ -447,7 +447,8 @@ platform :android do
         description: full_description,
         commitish: ENV["GITHUB_SHA"],
         is_draft: ENV["FASTLANE_DRAFT_RELEASE"] == "true",
-        is_prerelease: ENV["FASTLANE_PRERELEASE"] == "true",
+        is_prerelease: ENV["FASTLANE_PRERELEASE"] == "true" ||
+                       tag_name.match?(/-rc\d+\z/),
         upload_assets: [signed_apk_path, checksums_path]
       )
 

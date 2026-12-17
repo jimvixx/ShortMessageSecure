@@ -1,0 +1,7 @@
+* Preserve cryptographic identities and sessions when importing Silence backups across SIM subscription changes.
+* Prevent unsafe restoration of pending jobs from Silence backups.
+* Reject truncated multipart SMS headers.
+* Recover from version tracking preference write failures.
+* Require explicit consent before collecting diagnostic reports.
+* Improve SIM diagnostics and encrypted backup validation.
+* Update dependencies and localization tooling.
