@@ -375,6 +375,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Dela logg</string>
   <string name="log_submit__collecting_logs">Samlar in logg…</string>
+  <string name="log_submit__consent_disclosure">Vill du skicka diagnostisk information för felsökning? Rapporten kan innehålla information om appen och enheten, SIM-abonnemangsmappningar, förekomst av identitetsnycklar och antal sessioner.\n\nInskickade diagnostiska rapporter raderas automatiskt inom 14 dagar.</string>
   <string name="log_submit__interrupted">Resultatet från den senaste uppladdningen är inte tillgängligt. Öppna ”Skicka logg” igen om du vill skicka en ny rapport.</string>
   <string name="log_submit__log_collect_failed">Det gick inte att samla in loggen.</string>
   <string name="log_submit__log_save_failed">Det gick inte att spara loggen.</string>
@@ -660,6 +661,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Välkomstbild</string>
   <string name="recipient_preferences__muted_when_blocked">Tystad när blockerad</string>
+  <string name="silence_restore_ambiguous_warning">Det går inte att fastställa kopplingen till säkerhetskopieringsabonnemanget. Vill du fortsätta utan att ändra det? Din tidigare identitet eller dina säkra konversationer kanske inte är tillgängliga.</string>
+  <string name="silence_restore_association_confirmation">Vill du koppla den aktuella prenumerationen %1$d till säkerhetskopian för prenumerationen %2$d? Spara inställningar för den identiteten kommer att raderas.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Vill du fortsätta använda den befintliga kopplingen mellan det aktuella abonnemanget %1$d och reservidentiteten %2$d? Sparade sändningsval förblir oförändrade.</string>
   <string name="sms_delivery_interworking_error">Leveransen misslyckades: samtrafik mellan nätverk är inte tillgänglig (0x45).</string>
   <string name="sms_delivery_network_error">Leveransen misslyckades: nätverksstatus %1$d.</string>
   <string name="WelcomeActivity_action_required">Åtgärd krävs!</string>

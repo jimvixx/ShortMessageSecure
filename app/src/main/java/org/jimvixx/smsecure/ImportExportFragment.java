@@ -45,12 +45,17 @@ import org.jimvixx.smsecure.database.PlaintextBackupExporter;
 import org.jimvixx.smsecure.database.PlaintextBackupImporter;
 import org.jimvixx.smsecure.logging.Log;
 import org.jimvixx.smsecure.migration.silence.SilenceBackupAdapter;
+import org.jimvixx.smsecure.migration.restore.RestoreAssociationPlanner;
+import org.jimvixx.smsecure.migration.restore.RestoreSubscriptionPlanner;
 import org.jimvixx.smsecure.permissions.Permissions;
 import org.jimvixx.smsecure.service.ApplicationMigrationService;
 
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /*
  * Fragment that provides Import/Export actions for SMSecure data.
@@ -70,6 +75,10 @@ public class ImportExportFragment extends Fragment {
   private MasterSecret masterSecret;
   @Nullable
   private AlertDialog progressDialog;
+  @Nullable private AlertDialog silenceDecisionDialog;
+  @Nullable private Future<?> silenceFuture;
+  @Nullable private AtomicBoolean silenceCancelled;
+  @Nullable private AtomicBoolean silenceCommitted;
 
   private ActivityResultLauncher<String> createPlaintextDocLauncher;
   private ActivityResultLauncher<String> createEncryptedZipLauncher;
@@ -118,7 +127,7 @@ public class ImportExportFragment extends Fragment {
     openSilenceDirectoryLauncher = registerForActivityResult(
             new ActivityResultContracts.OpenDocumentTree(),
             uri -> {
-              if (uri != null) importEncryptedBackup(uri, true);
+              if (uri != null) importSilenceBackup(uri);
             });
 
     // Pick encrypted zip for restore.
@@ -154,6 +163,10 @@ public class ImportExportFragment extends Fragment {
 
   @Override
   public void onDestroyView() {
+    boolean committed=silenceCancelled != null && cancelUnlessCommitted(silenceCancelled,silenceCommitted);
+    if (!committed && silenceFuture != null) silenceFuture.cancel(true);
+    if (silenceDecisionDialog != null) { silenceDecisionDialog.dismiss(); silenceDecisionDialog=null; }
+    if (committed && isAdded()) ExitActivity.exitAndRemoveFromRecentApps(requireActivity());
     super.onDestroyView();
     dismissProgressDialogIfShowing();
   }
@@ -434,20 +447,123 @@ public class ImportExportFragment extends Fragment {
   }
 
   private void importEncryptedZipFromUri(@NonNull Uri uri) {
-    importEncryptedBackup(uri, false);
+    importEncryptedBackup(uri);
   }
 
-  private void importEncryptedBackup(@NonNull Uri uri, boolean silenceDirectory) {
+  static int silenceConfirmationMessage(boolean ambiguous, boolean hasChange) {
+    if (ambiguous) return R.string.silence_restore_ambiguous_warning;
+    return hasChange ? R.string.silence_restore_association_confirmation : R.string.silence_restore_association_unchanged_confirmation;
+  }
+
+  static boolean cancelUnlessCommitted(AtomicBoolean cancelled, @Nullable AtomicBoolean committed) {
+    synchronized (cancelled) {
+      boolean published=committed != null && committed.get();
+      if (!published) cancelled.set(true);
+      return published;
+    }
+  }
+
+  private void importSilenceBackup(@NonNull Uri uri) {
+    if (silenceCommitted != null && silenceCommitted.get()) {
+      if (isAdded()) ExitActivity.exitAndRemoveFromRecentApps(requireActivity());
+      return;
+    }
+    if (!isAdded() || (silenceFuture != null && !silenceFuture.isDone())) return;
+    AtomicBoolean cancelled=new AtomicBoolean(), committed=new AtomicBoolean();
+    silenceCancelled=cancelled; silenceCommitted=committed;
+    Context appContext=requireContext().getApplicationContext();
+    showBlockingProgress(getString(R.string.Importing),getString(R.string.ImportFragment_restoring_encrypted_backup));
+    silenceFuture=backgroundExecutor.submit(() -> {
+      boolean declined=false;
+      try (SilenceBackupAdapter.PreparedMetadata prepared=SilenceBackupAdapter.prepareWithMetadata(appContext,uri)) {
+        RestoreSubscriptionPlanner.Snapshot initial=SilenceBackupAdapter.captureSubscriptionEvidence(appContext);
+        RestoreSubscriptionPlanner.Backup backup=prepared.backup();
+        RestoreAssociationPlanner.Result assessment=prepared.assess(initial,null);
+        RestoreAssociationPlanner.Choice choice=null;
+        int selectedDevice=-1, selectedHistorical=-1;
+        if (assessment.decision == RestoreAssociationPlanner.Decision.INVALID) throw new IOException("Invalid restore association");
+        if (assessment.decision == RestoreAssociationPlanner.Decision.NEEDS_CONFIRMATION &&
+            initial.active.size() == 1 && backup.namespaces.size() == 1) {
+          int device=initial.active.keySet().iterator().next(), historical=backup.namespaces.keySet().iterator().next();
+          selectedDevice=device; selectedHistorical=historical;
+          choice=prepared.choice(initial,device,historical);
+          assessment=prepared.assess(initial,choice);
+        }
+        if (assessment.decision == RestoreAssociationPlanner.Decision.INVALID || assessment.decision == RestoreAssociationPlanner.Decision.NEEDS_CONFIRMATION)
+          throw new IOException("Cannot assess restore association");
+        int changedDevice=-1, changedHistorical=-1;
+        for (java.util.Map.Entry<Integer,Integer> binding : assessment.bindings.entrySet()) {
+          if (!java.util.Objects.equals(backup.bindings.get(binding.getKey()),binding.getValue())) {
+            if (changedDevice != -1) throw new IOException("Multiple association changes require separate confirmation");
+            changedDevice=binding.getKey(); changedHistorical=binding.getValue();
+          }
+        }
+        if (!assessment.bindings.keySet().containsAll(backup.bindings.keySet())) throw new IOException("Unexpected association removal");
+        boolean ambiguous=assessment.decision == RestoreAssociationPlanner.Decision.AMBIGUOUS;
+        if (ambiguous && changedDevice != -1) throw new IOException("Ambiguous association change");
+        if (ambiguous || changedDevice != -1 || choice != null) {
+          CountDownLatch decision=new CountDownLatch(1); AtomicBoolean accepted=new AtomicBoolean();
+          final int displayDevice=changedDevice != -1 ? changedDevice : selectedDevice;
+          final int displayHistorical=changedDevice != -1 ? changedHistorical : selectedHistorical;
+          final boolean hasChange=changedDevice != -1;
+          mainHandler.post(() -> {
+            if (silenceCancelled != cancelled || !isAdded() || cancelled.get()) { decision.countDown(); return; }
+            dismissProgressDialogIfShowing();
+            int messageId=silenceConfirmationMessage(ambiguous,hasChange);
+            String message=ambiguous ? getString(messageId) : getString(messageId,displayDevice,displayHistorical);
+            silenceDecisionDialog=new AlertDialog.Builder(requireContext()).setIconAttribute(R.attr.dialog_alert_icon)
+                .setTitle(R.string.ImportFragment_silence_backup).setMessage(message)
+                .setPositiveButton(R.string.Import,(dialog,which) -> { accepted.set(true); decision.countDown(); })
+                .setNegativeButton(R.string.Cancel,(dialog,which) -> decision.countDown())
+                .setOnCancelListener(dialog -> decision.countDown()).show();
+          });
+          decision.await();
+          if (!accepted.get() || cancelled.get()) { declined=true; return; }
+        }
+        final RestoreAssociationPlanner.Choice confirmed=choice;
+        final RestoreAssociationPlanner.Result expected=assessment;
+        final int device=changedDevice, historical=changedHistorical;
+        prepared.stage(appContext,stage -> {
+          if (cancelled.get()) throw new IOException("Restore cancelled");
+          RestoreSubscriptionPlanner.Snapshot current=SilenceBackupAdapter.captureSubscriptionEvidence(appContext);
+          if (!SilenceBackupAdapter.sameSubscriptionEvidence(initial,current))
+            throw new IOException("Subscription evidence changed");
+          RestoreAssociationPlanner.Result checked=prepared.assess(current,confirmed);
+          if (checked.decision != expected.decision || !checked.bindings.equals(expected.bindings) || checked.highWater != expected.highWater) throw new IOException("Restore assessment changed");
+          if (device != -1) SilenceBackupAdapter.applyConfirmedAssociation(stage,device,historical,checked.highWater);
+          RestoreSubscriptionPlanner.Snapshot finalSnapshot=SilenceBackupAdapter.captureSubscriptionEvidence(appContext);
+          if (!SilenceBackupAdapter.sameSubscriptionEvidence(initial,finalSnapshot))
+            throw new IOException("Subscription evidence changed");
+          if (cancelled.get()) throw new IOException("Restore cancelled");
+        },cancelled,committed);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt(); declined=true;
+      } catch (IOException | RuntimeException e) {
+        if (committed.get()) Log.w(TAG,"Restore is pending; preparation cleanup failed",e);
+        else Log.w(TAG,e);
+      }
+      finally {
+        final boolean restored=committed.get(), skip=declined;
+        mainHandler.post(() -> {
+          if (silenceCancelled != cancelled) return;
+          dismissProgressDialogIfShowing(); silenceDecisionDialog=null;
+          if (!isAdded() || (!restored && (cancelled.get() || skip))) return;
+          if (restored) {
+            Toast.makeText(requireContext(),R.string.import_export_fragment__backup_restored,Toast.LENGTH_LONG).show();
+            mainHandler.postDelayed(() -> { if (silenceCancelled == cancelled && isAdded()) ExitActivity.exitAndRemoveFromRecentApps(requireActivity()); },700);
+          } else Toast.makeText(requireContext(),R.string.ImportFragment_error_importing_backup,Toast.LENGTH_LONG).show();
+        });
+      }
+    });
+  }
+
+  private void importEncryptedBackup(@NonNull Uri uri) {
     runWithBlockingProgress(
             getString(R.string.Importing),
             getString(R.string.ImportFragment_restoring_encrypted_backup),
             appContext -> {
               try {
-                if (silenceDirectory) {
-                  SilenceBackupAdapter.stageImport(appContext, uri);
-                } else {
-                  EncryptedBackupExporter.stageImportFromUri(appContext, uri);
-                }
+                EncryptedBackupExporter.stageImportFromUri(appContext, uri);
                 return SUCCESS;
               } catch (IOException e) {
                 Log.w(TAG, e);

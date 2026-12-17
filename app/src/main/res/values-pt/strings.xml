@@ -384,6 +384,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Partilhar registo</string>
   <string name="log_submit__collecting_logs">A recolher registos…</string>
+  <string name="log_submit__consent_disclosure">Enviar informações de diagnóstico para resolução de problemas? O relatório pode incluir informações sobre a aplicação e o dispositivo, mapeamentos de subscrições SIM, presença de chaves de identidade e contagens de sessões.\n\nOs relatórios de diagnóstico enviados são automaticamente eliminados no prazo de 14 dias.</string>
   <string name="log_submit__interrupted">O resultado do envio anterior não está disponível. Reabra a opção «Enviar registo» se pretender enviar um novo relatório.</string>
   <string name="log_submit__log_collect_failed">Falha na recolha do registo.</string>
   <string name="log_submit__log_save_failed">Não foi possível guardar o registo.</string>
@@ -673,6 +674,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagem de boas-vindas</string>
   <string name="recipient_preferences__muted_when_blocked">Silenciado quando bloqueado</string>
+  <string name="silence_restore_ambiguous_warning">Não é possível determinar a associação da subscrição de cópia de segurança. Deseja continuar sem alterar? A sua identidade anterior ou as suas conversas seguras poderão não estar disponíveis.</string>
+  <string name="silence_restore_association_confirmation">Deseja associar a subscrição atual %1$d à identidade de cópia de segurança da subscrição %2$d? As opções de envio guardadas para essa identidade serão apagadas.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Deseja continuar a utilizar a associação existente entre a subscrição atual %1$d e a identidade de reserva %2$d? As opções de envio guardadas permanecerão inalteradas.</string>
   <string name="sms_delivery_interworking_error">Falha na entrega: interligação entre redes indisponível (0x45).</string>
   <string name="sms_delivery_network_error">Falha na entrega: código de estado da rede %1$d.</string>
   <string name="WelcomeActivity_action_required">É necessária uma ação!</string>

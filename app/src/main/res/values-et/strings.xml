@@ -375,6 +375,7 @@
 <!--log_submit-->
 <string name="log_submit__button_share_logs">Jaga logi</string>
 <string name="log_submit__collecting_logs">Logide kogumine…</string>
+<string name="log_submit__consent_disclosure">Kas soovite saata diagnostilist teavet veaotsinguks? Aruanne võib sisaldada rakenduse ja seadme andmeid, SIM-kaardi abonemendi seoseid, identiteedivõtme olemasolu ja seansside arvu.\n\nEsitatud diagnostikaaruanded kustutatakse automaatselt 14 päeva jooksul.</string>
 <string name="log_submit__interrupted">Eelmise üleslaadimise tulemus ei ole kättesaadav. Avage uuesti „Saada logi”, kui soovite saata uue aruande.</string>
 <string name="log_submit__log_collect_failed">Logi kogumine ebaõnnestus.</string>
 <string name="log_submit__log_save_failed">Logi salvestamine ebaõnnestus.</string>
@@ -660,6 +661,9 @@
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">Tervituspilt</string>
 <string name="recipient_preferences__muted_when_blocked">Blokeerimisel vaigistatud</string>
+<string name="silence_restore_ambiguous_warning">Varunduse ja tellimuse seost ei ole võimalik kindlaks teha. Kas soovite jätkata muutmata seda? Teie eelmine identiteet või turvalised vestlused võivad olla kättesaamatud.</string>
+<string name="silence_restore_association_confirmation">Kas soovite seostada praeguse tellimuse %1$d tellimuse %2$d varuidentiteediga? Selle identiteedi jaoks salvestatud saatmisvalikud kustutatakse.</string>
+<string name="silence_restore_association_unchanged_confirmation">Kas soovite jätkata praeguse tellimuse %1$d ja varuidentiteedi %2$d vahelise olemasoleva seose kasutamist? Salvestatud saatmisvalikud jäävad muutumatuks.</string>
 <string name="sms_delivery_interworking_error">Edastamine ebaõnnestus: võrkudevaheline ühendus pole saadaval (0x45).</string>
 <string name="sms_delivery_network_error">Edastamine ebaõnnestus: võrgu olekukood %1$d.</string>
 <string name="WelcomeActivity_action_required">Vajalik tegevus!</string>

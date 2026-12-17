@@ -23,11 +23,16 @@ import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
+import androidx.fragment.app.Fragment;
 
 import org.jimvixx.smsecure.logsubmit.SubmitLogFragment;
 
 public class LogSubmitActivity extends BaseActionBarActivity {
+  private static final String STATE_CONSENT = "diagnostic_consent";
+  private boolean consentGranted;
+  private AlertDialog consentDialog;
 
   /** Used only by the local instrumentation UI test to avoid any network upload. */
   public static final String EXTRA_SKIP_LOG_UPLOAD =
@@ -35,18 +40,51 @@ public class LogSubmitActivity extends BaseActionBarActivity {
 
   @Override
   protected void onCreate(Bundle icicle) {
+    // Fragment restoration can advance during super.onCreate; establish the gate first.
+    consentGranted=icicle != null && icicle.getBoolean(STATE_CONSENT,false);
     super.onCreate(icicle);
     setContentView(R.layout.log_submit_activity);
 
     initializeToolbar();
 
-    if (icicle == null) {
-      getSupportFragmentManager()
-              .beginTransaction()
-              .replace(R.id.fragment_container, SubmitLogFragment.newInstance(
-                      !getIntent().getBooleanExtra(EXTRA_SKIP_LOG_UPLOAD, false)))
-              .commit();
+    Fragment restored=getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+    boolean skipUpload=getIntent().getBooleanExtra(EXTRA_SKIP_LOG_UPLOAD,false);
+    Bundle arguments=restored == null ? null : restored.getArguments();
+    // A skip-upload launch must not adopt a restored fragment that could auto-start.
+    boolean restoredSafe=!skipUpload || (arguments != null && !arguments.getBoolean("auto_start",true));
+    consentGranted=consentGranted && restored instanceof SubmitLogFragment && restoredSafe;
+    if (!consentGranted) {
+      // Remove an ambiguous restored fragment before it can create its view and start collection.
+      if (restored != null) getSupportFragmentManager().beginTransaction().remove(restored).commitNow();
+      consentDialog=new AlertDialog.Builder(this)
+          .setTitle(R.string.AndroidManifest__log_submit)
+          .setMessage(R.string.log_submit__consent_disclosure)
+          .setPositiveButton(R.string.Send,(dialog,which) -> {
+            if (getSupportFragmentManager().isStateSaved()) { finish(); return; }
+            if (getSupportFragmentManager().findFragmentById(R.id.fragment_container) != null) return;
+            consentGranted=true;
+            try {
+              getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container,
+                  SubmitLogFragment.newInstance(!skipUpload)).commitNow();
+            } catch (RuntimeException e) {
+              consentGranted=false;
+              throw e;
+            }
+          })
+          .setNegativeButton(R.string.Cancel,(dialog,which) -> finish())
+          .setOnCancelListener(dialog -> finish()).show();
     }
+  }
+
+  /** Fragment lifecycle may run while activity state is being restored. */
+  public boolean mayStartDiagnosticCollection() {
+    return consentGranted && !getIntent().getBooleanExtra(EXTRA_SKIP_LOG_UPLOAD,false);
+  }
+
+  @Override protected void onSaveInstanceState(@NonNull Bundle outState) {
+    outState.putBoolean(STATE_CONSENT,consentGranted &&
+        getSupportFragmentManager().findFragmentById(R.id.fragment_container) instanceof SubmitLogFragment);
+    super.onSaveInstanceState(outState);
   }
 
   private void initializeToolbar() {

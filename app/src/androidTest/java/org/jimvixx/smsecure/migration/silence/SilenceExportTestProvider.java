@@ -86,13 +86,23 @@ public class SilenceExportTestProvider extends ContentProvider {
     if (fault.equals("unreadable") && path.equals("files/blob")) throw new FileNotFoundException("Fixture read failure");
     byte[] bytes = files.getByteArray(path);
     if (bytes == null) throw new FileNotFoundException(path);
+    File file = null;
+    ParcelFileDescriptor fd = null;
     try {
-      File file = File.createTempFile("silence-fixture-", ".bin", getContext().getCacheDir());
+      file = File.createTempFile("silence-fixture-", ".bin", getContext().getCacheDir());
       try (FileOutputStream out = new FileOutputStream(file)) { out.write(bytes); }
-      ParcelFileDescriptor fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
-      if (!file.delete()) { fd.close(); throw new IOException("Fixture cleanup failed"); }
+      fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
+      if (!file.delete()) throw new IOException("Fixture cleanup failed");
       return fd;
-    } catch (IOException e) { throw new FileNotFoundException(e.toString()); }
+    } catch (IOException | RuntimeException e) {
+      if (fd != null) try { fd.close(); } catch (IOException cleanup) { e.addSuppressed(cleanup); }
+      // Only the exact file created by this invocation is eligible for cleanup.
+      if (file != null && file.exists() && !file.delete()) e.addSuppressed(new IOException("Cannot delete synthetic fixture file"));
+      FileNotFoundException failure = new FileNotFoundException(e.toString());
+      failure.initCause(e);
+      throw failure;
+    }
+    // A killed process may leave a temporary cache file; normal failures clean it above.
   }
 
   @Override public String getType(Uri uri) { return "application/octet-stream"; }

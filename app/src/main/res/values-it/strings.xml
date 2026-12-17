@@ -384,6 +384,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Condividi log</string>
     <string name="log_submit__collecting_logs">Raccolta dei log…</string>
+    <string name="log_submit__consent_disclosure">Inviare informazioni diagnostiche per la risoluzione dei problemi? Il rapporto potrebbe includere informazioni sull’app e sul dispositivo, le associazioni dell’abbonamento SIM, la presenza di chiavi di identità e il numero di sessioni.\n\nI rapporti diagnostici inviati vengono automaticamente eliminati entro 14 giorni.</string>
     <string name="log_submit__interrupted">Il risultato del caricamento precedente non è disponibile. Riapri "Invia log" se desideri inviare un nuovo rapporto.</string>
     <string name="log_submit__log_collect_failed">Impossibile raccogliere il log.</string>
     <string name="log_submit__log_save_failed">Impossibile salvare il log.</string>
@@ -673,6 +674,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Immagine di benvenuto</string>
     <string name="recipient_preferences__muted_when_blocked">Silenzioso quando bloccato</string>
+    <string name="silence_restore_ambiguous_warning">Non è possibile determinare l’associazione dell’abbonamento di backup. Vuoi continuare senza modificarlo? La tua identità precedente o le tue conversazioni protette potrebbero non essere disponibili.</string>
+    <string name="silence_restore_association_confirmation">Associare l’abbonamento corrente %1$d all’identità di backup per l’abbonamento %2$d? Le opzioni di invio salvate per quell’identità verranno cancellate.</string>
+    <string name="silence_restore_association_unchanged_confirmation">Vuoi continuare a utilizzare l’associazione esistente tra l’abbonamento corrente %1$d e l’identità di backup %2$d? Le opzioni di invio salvate rimarranno invariate.</string>
     <string name="sms_delivery_interworking_error">Consegna non riuscita: interconnessione tra reti non disponibile (0x45).</string>
     <string name="sms_delivery_network_error">Consegna non riuscita: codice di rete %1$d.</string>
     <string name="WelcomeActivity_action_required">Azione richiesta!</string>

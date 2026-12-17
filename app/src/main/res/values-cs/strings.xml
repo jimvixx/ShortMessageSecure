@@ -393,6 +393,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Sdílet protokol</string>
   <string name="log_submit__collecting_logs">Sběr protokolu…</string>
+  <string name="log_submit__consent_disclosure">Chcete odeslat diagnostické informace pro účely řešení problémů? Zpráva může obsahovat informace o aplikaci a zařízení, přiřazení SIM karet, přítomnost identifikačního klíče a počet relací.\n\nOdeslané diagnostické zprávy se automaticky smažou do 14 dnů.</string>
   <string name="log_submit__interrupted">Výsledek předchozího odeslání není k dispozici. Chcete-li odeslat novou zprávu, otevřete znovu okno „Odeslat protokol“.</string>
   <string name="log_submit__log_collect_failed">Sběr protokolu se nezdařil.</string>
   <string name="log_submit__log_save_failed">Protokol se nepodařilo uložit.</string>
@@ -686,6 +687,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Úvodní obrázek</string>
   <string name="recipient_preferences__muted_when_blocked">Ztlumeno při blokování</string>
+  <string name="silence_restore_ambiguous_warning">Nelze určit přiřazení SIM karet k údajům ze zálohy. Pokračovat beze změn? Vaše předchozí kryptografická identita nebo zabezpečené konverzace nemusí být dostupné.</string>
+  <string name="silence_restore_association_confirmation">Přiřadit aktuální SIM kartu (ID %1$d) ke kryptografické identitě ze zálohy (ID %2$d)? Uložená nastavení odesílání pro tuto identitu budou obnovena na výchozí hodnoty.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Zachovat stávající přiřazení aktuální SIM karty (ID %1$d) ke kryptografické identitě ze zálohy (ID %2$d)? Uložená nastavení odesílání zůstanou beze změny.</string>
   <string name="sms_delivery_interworking_error">Doručení selhalo: propojení sítí není dostupné (0x45).</string>
   <string name="sms_delivery_network_error">Doručení selhalo: stavový kód sítě %1$d.</string>
   <string name="WelcomeActivity_action_required">Je třeba provést akci!</string>

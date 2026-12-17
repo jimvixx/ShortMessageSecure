@@ -366,6 +366,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">分享日志</string>
     <string name="log_submit__collecting_logs">正在收集日志……</string>
+    <string name="log_submit__consent_disclosure">是否发送诊断信息以协助故障排除？该报告可能包含应用和设备信息、SIM 订阅映射、身份密钥存在情况以及会话计数。\n\n已提交的诊断报告将在 14 天内自动删除。</string>
     <string name="log_submit__interrupted">无法获取之前的上传结果。如需发送新报告，请重新打开“提交日志”。</string>
     <string name="log_submit__log_collect_failed">无法收集日志。</string>
     <string name="log_submit__log_save_failed">无法保存日志。</string>
@@ -647,6 +648,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">欢迎图片</string>
     <string name="recipient_preferences__muted_when_blocked">被屏蔽时静音</string>
+    <string name="silence_restore_ambiguous_warning">无法确定备份订阅的关联关系。是否不作更改继续？您之前的身份信息或安全对话可能无法使用。</string>
+    <string name="silence_restore_association_confirmation">是否将当前订阅 %1$d 与订阅 %2$d 的备份身份关联？该身份已保存的发送选项将被清除。</string>
+    <string name="silence_restore_association_unchanged_confirmation">是否继续使用当前订阅 %1$d 与备份身份 %2$d 之间的现有关联？已保存的发送选项将保持不变。</string>
     <string name="sms_delivery_interworking_error">递送失败：网络互通不可用 (0x45)。</string>
     <string name="sms_delivery_network_error">递送失败：网络状态码 %1$d。</string>
     <string name="WelcomeActivity_action_required">请执行操作！</string>

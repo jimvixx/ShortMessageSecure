@@ -366,6 +366,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">ログを共有</string>
   <string name="log_submit__collecting_logs">ログを収集中…</string>
+  <string name="log_submit__consent_disclosure">トラブルシューティングのために診断情報を送信しますか？ レポートには、アプリやデバイスの情報、SIM契約のマッピング、IDキーの有無、セッション数などが含まれる場合があります。\n\n送信された診断レポートは、14日以内に自動的に削除されます。</string>
   <string name="log_submit__interrupted">前回のアップロード結果を確認できません。新しいレポートを送信する場合は、「ログの送信」を再度開いてください。</string>
   <string name="log_submit__log_collect_failed">ログの収集に失敗しました。</string>
   <string name="log_submit__log_save_failed">ログを保存できませんでした。</string>
@@ -647,6 +648,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">ウェルカム画像</string>
   <string name="recipient_preferences__muted_when_blocked">ブロックされるとミュートされます</string>
+  <string name="silence_restore_ambiguous_warning">バックアップとサブスクリプションの関連付けを特定できません。変更せずに続行しますか？ 以前のIDやセキュアな会話が利用できなくなる可能性があります。</string>
+  <string name="silence_restore_association_confirmation">現在のサブスクリプション %1$d を、サブスクリプション %2$d のバックアップ ID と関連付けますか？その ID に保存されている送信設定は消去されます。</string>
+  <string name="silence_restore_association_unchanged_confirmation">現在のサブスクリプション %1$d とバックアップ ID %2$d 間の既存の関連付けを引き続き使用しますか？保存済みの送信設定は変更されません。</string>
   <string name="sms_delivery_interworking_error">配信失敗：ネットワーク間の相互接続が利用できません (0x45)。</string>
   <string name="sms_delivery_network_error">配信失敗：ネットワークステータス %1$d。</string>
   <string name="WelcomeActivity_action_required">操作が必要です！</string>

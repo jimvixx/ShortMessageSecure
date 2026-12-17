@@ -393,6 +393,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Udostępnij dziennik</string>
   <string name="log_submit__collecting_logs">Gromadzenie logów…</string>
+  <string name="log_submit__consent_disclosure">Czy chcesz wysłać informacje diagnostyczne w celu rozwiązania problemu? Raport może zawierać informacje o aplikacji i urządzeniu, powiązania abonamentów SIM, obecność klucza tożsamości oraz liczbę sesji.\n\nPrzesłane raporty diagnostyczne są automatycznie usuwane w ciągu 14 dni.</string>
   <string name="log_submit__interrupted">Wynik poprzedniego przesłania jest niedostępny. Otwórz ponownie okno „Prześlij dziennik”, jeśli chcesz wysłać nowy raport.</string>
   <string name="log_submit__log_collect_failed">Nie udało się zebrać logów.</string>
   <string name="log_submit__log_save_failed">Nie udało się zapisać dziennika.</string>
@@ -686,6 +687,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Obraz powitalny</string>
   <string name="recipient_preferences__muted_when_blocked">Wyciszone po zablokowaniu</string>
+  <string name="silence_restore_ambiguous_warning">Nie można ustalić powiązania subskrypcji z kopią zapasową. Czy chcesz kontynuować bez wprowadzania zmian? Twoja poprzednia tożsamość lub bezpieczne rozmowy mogą być niedostępne.</string>
+  <string name="silence_restore_association_confirmation">Czy chcesz powiązać bieżącą subskrypcję %1$d z tożsamością zapasową dla subskrypcji %2$d? Zapisane opcje wysyłania dla tej tożsamości zostaną wyczyszczone.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Czy chcesz nadal korzystać z istniejącego powiązania między bieżącą subskrypcją %1$d a tożsamością zapasową %2$d? Zapisane opcje wysyłania pozostaną niezmienione.</string>
   <string name="sms_delivery_interworking_error">Dostarczenie nie powiodło się: współpraca między sieciami niedostępna (0x45).</string>
   <string name="sms_delivery_network_error">Dostarczenie nie powiodło się: kod stanu sieci %1$d.</string>
   <string name="WelcomeActivity_action_required">Wymagane działanie!</string>

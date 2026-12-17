@@ -393,6 +393,7 @@
 <!--log_submit-->
 <string name="log_submit__button_share_logs">Dalytis žurnalu</string>
 <string name="log_submit__collecting_logs">Renkama žurnalo informacija…</string>
+<string name="log_submit__consent_disclosure">Ar siųsti diagnostinę informaciją trikčių šalinimui? Ataskaitoje gali būti pateikta informacija apie programą ir įrenginį, SIM abonementų susiejimus, tapatybės raktų buvimą ir sesijų skaičių.\n\nPateiktos diagnostinės ataskaitos automatiškai ištrinamos per 14 dienų.</string>
 <string name="log_submit__interrupted">Ankstesnio įkėlimo rezultatas nėra prieinamas. Jei norite išsiųsti naują ataskaitą, vėl atidarykite „Pateikti žurnalą“.</string>
 <string name="log_submit__log_collect_failed">Nepavyko surinkti žurnalo.</string>
 <string name="log_submit__log_save_failed">Nepavyko išsaugoti žurnalo.</string>
@@ -686,6 +687,9 @@
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">Sveikinimo paveikslėlis</string>
 <string name="recipient_preferences__muted_when_blocked">Išjungtas garsas, kai užblokuota</string>
+<string name="silence_restore_ambiguous_warning">Negalima nustatyti atsarginės kopijos prenumeratos susiejimo. Tęsti nekeičiant? Ankstesnė jūsų tapatybė arba saugūs pokalbiai gali būti neprieinami.</string>
+<string name="silence_restore_association_confirmation">Ar norite susieti dabartinę prenumeratą %1$d su atsargine prenumeratos %2$d tapatybe? Šiai tapatybei išsaugoti siuntimo nustatymai bus ištrinti.</string>
+<string name="silence_restore_association_unchanged_confirmation">Ar norite toliau naudoti esamą susiejimą tarp dabartinės prenumeratos %1$d ir atsarginės tapatybės %2$d? Išsaugoti siuntimo nustatymai liks nepakitę.</string>
 <string name="sms_delivery_interworking_error">Pristatymas nepavyko: tinklų sąveika neprieinama (0x45).</string>
 <string name="sms_delivery_network_error">Pristatymas nepavyko: tinklo būsenos kodas %1$d.</string>
 <string name="WelcomeActivity_action_required">Reikia imtis veiksmų!</string>

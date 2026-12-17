@@ -384,6 +384,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">שתף יומן</string>
     <string name="log_submit__collecting_logs">איסוף יומנים…</string>
+    <string name="log_submit__consent_disclosure">האם לשלוח מידע אבחוני לצורך פתרון בעיות? הדוח עשוי לכלול מידע על האפליקציה והמכשיר, מיפויי מנויים ל-SIM, נוכחות מפתח זהות ומספר הפעלות.\n\nדוחות אבחוניים שנשלחו נמחקים אוטומטית תוך 14 ימים.</string>
     <string name="log_submit__interrupted">תוצאת ההעלאה הקודמת אינה זמינה. פתח מחדש את ’שלח יומן’ אם ברצונך לשלוח דוח חדש.</string>
     <string name="log_submit__log_collect_failed">לא ניתן לאסוף את היומן.</string>
     <string name="log_submit__log_save_failed">לא ניתן לשמור את היומן.</string>
@@ -673,6 +674,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">תמונת ברכה</string>
     <string name="recipient_preferences__muted_when_blocked">מושתק כאשר חסום</string>
+    <string name="silence_restore_ambiguous_warning">לא ניתן לקבוע את הקשר בין המנוי לגיבוי. האם ברצונך להמשיך מבלי לשנות זאת? ייתכן שהזהות הקודמת שלך או השיחות המאובטחות שלך לא יהיו זמינות.</string>
+    <string name="silence_restore_association_confirmation">האם ברצונך לשייך את המנוי הנוכחי %1$d לזהות הגיבוי של המנוי %2$d? אפשרויות השליחה שנשמרו עבור זהות זו יימחקו.</string>
+    <string name="silence_restore_association_unchanged_confirmation">האם ברצונך להמשיך להשתמש בקישור הקיים בין המנוי הנוכחי %1$d לבין הזהות הגיבוי %2$d? אפשרויות השליחה שנשמרו יישארו ללא שינוי.</string>
     <string name="sms_delivery_interworking_error">המסירה נכשלה: חיבור בין רשתות אינו זמין (0x45).</string>
     <string name="sms_delivery_network_error">המסירה נכשלה: קוד מצב רשת %1$d.</string>
     <string name="WelcomeActivity_action_required">נדרשת פעולה!</string>

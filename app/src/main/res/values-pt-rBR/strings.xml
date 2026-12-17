@@ -384,6 +384,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Compartilhar log</string>
   <string name="log_submit__collecting_logs">Coletando log…</string>
+  <string name="log_submit__consent_disclosure">Enviar informações de diagnóstico para solução de problemas? O relatório pode incluir informações sobre o aplicativo e o dispositivo, mapeamentos de assinaturas de SIM, presença de chave de identidade e contagem de sessões.\n\nOs relatórios de diagnóstico enviados são excluídos automaticamente em até 14 dias.</string>
   <string name="log_submit__interrupted">O resultado do envio anterior não está disponível. Reabra “Enviar log” se quiser enviar um novo relatório.</string>
   <string name="log_submit__log_collect_failed">Falha na coleta do log.</string>
   <string name="log_submit__log_save_failed">Não foi possível salvar o log.</string>
@@ -673,6 +674,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagem de boas-vindas</string>
   <string name="recipient_preferences__muted_when_blocked">Silenciado quando bloqueado</string>
+  <string name="silence_restore_ambiguous_warning">Não é possível determinar a associação da assinatura de backup. Deseja continuar sem alterá-la? Sua identidade anterior ou suas conversas seguras podem ficar indisponíveis.</string>
+  <string name="silence_restore_association_confirmation">Deseja associar a assinatura atual %1$d à identidade de backup da assinatura %2$d? As opções de envio salvas para essa identidade serão apagadas.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Deseja continuar usando a associação existente entre a assinatura atual %1$d e a identidade de backup %2$d? As opções de envio salvas permanecerão inalteradas.</string>
   <string name="sms_delivery_interworking_error">Falha na entrega: interconexão entre redes indisponível (0x45).</string>
   <string name="sms_delivery_network_error">Falha na entrega: código de status da rede %1$d.</string>
   <string name="WelcomeActivity_action_required">Ação necessária!</string>

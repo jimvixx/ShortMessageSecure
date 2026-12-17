@@ -44,6 +44,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import org.jimvixx.smsecure.R;
+import org.jimvixx.smsecure.LogSubmitActivity;
 import org.jimvixx.smsecure.logging.Log;
 
 import java.io.File;
@@ -128,7 +129,9 @@ public class SubmitLogFragment extends Fragment {
       shareInfo.setEnabled(state.info != null);
       updateSendEnabled.run();
     });
-    if (getArguments() == null || getArguments().getBoolean(ARG_AUTO_START, true)) {
+    if ((getArguments() == null || getArguments().getBoolean(ARG_AUTO_START, true)) &&
+        getActivity() instanceof LogSubmitActivity &&
+        ((LogSubmitActivity)getActivity()).mayStartDiagnosticCollection()) {
       model.start();
     }
   }

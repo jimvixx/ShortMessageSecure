@@ -19,6 +19,7 @@ package org.jimvixx.smsecure.migration.silence;
 
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
@@ -110,6 +111,240 @@ public class SilenceBackupAdapterTest {
     assertFalse(archive.exists()); assertTrue(second.delete()); assertNoArchive();
   }
 
+  @Test public void archiveExcludesOnlyNamedJobQueuesAndSidecars() throws Exception {
+    for (String queue : new String[]{"_jobqueue-SilenceJobs", "_jobqueue-SMSecureJobs"}) {
+      for (String suffix : new String[]{"", "-wal", "-shm", "-journal"})
+        files.putByteArray("databases/" + queue + suffix, new byte[]{1});
+    }
+    files.putByteArray("databases/SMSecureJobs-other", new byte[]{2});
+    configure("");
+    File archive=SilenceBackupAdapter.createArchive(context,tree);
+    try {
+      Map<String,byte[]> actual=unzip(archive);
+      for (String queue : new String[]{"_jobqueue-SilenceJobs", "_jobqueue-SMSecureJobs"})
+        for (String suffix : new String[]{"", "-wal", "-shm", "-journal"})
+          assertFalse(actual.containsKey("databases/" + queue + suffix));
+      assertArrayEquals(new byte[]{2},actual.get("databases/SMSecureJobs-other"));
+      assertArrayEquals(files.getByteArray("databases/messages.db"),actual.get("databases/messages.db"));
+    } finally { assertTrue(archive.delete()); }
+  }
+
+  @Test public void copiedWalSurvivesPreparedStageTransformApplyAndReopen() throws Exception {
+    // All restore destinations are synthetic children of the isolated wrapper root.
+    String rootPath=root.getCanonicalPath()+File.separator;
+    for (File target : new File[]{context.getFilesDir(),context.getNoBackupFilesDir(),new File(root,"databases"),new File(root,"shared_prefs")})
+      assertTrue(target.getCanonicalPath().startsWith(rootPath));
+    File sourceDir=new File(root,"wal-source"); assertTrue(sourceDir.mkdir());
+    File source=new File(sourceDir,"messages.db");
+    byte[] mainBytes, walBytes, shmBytes;
+    try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(source,null)) {
+      assertTrue(db.enableWriteAheadLogging());
+      db.execSQL("CREATE TABLE recipient_preferences (default_subscription_id INTEGER)");
+      db.execSQL("CREATE TABLE synthetic_messages (subscription_id INTEGER, body TEXT)");
+      try (Cursor checkpoint=db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)",null)) { assertTrue(checkpoint.moveToFirst()); assertEquals(0,checkpoint.getInt(0)); }
+      db.execSQL("INSERT INTO recipient_preferences VALUES (1), (2)");
+      db.execSQL("INSERT INTO synthetic_messages VALUES (1, 'wal-only')");
+      File wal=new File(sourceDir,"messages.db-wal"), shm=new File(sourceDir,"messages.db-shm");
+      assertTrue(wal.isFile()); assertTrue(wal.length() > 32); assertTrue(shm.isFile());
+      mainBytes=read(source); walBytes=read(wal); shmBytes=read(shm);
+    }
+    // The independently copied main database cannot see the rows without its WAL.
+    File proofDir=new File(root,"wal-proof"); assertTrue(proofDir.mkdir());
+    File proof=new File(proofDir,"messages.db"); try (FileOutputStream out=new FileOutputStream(proof)) { out.write(mainBytes); }
+    try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(proof.getAbsolutePath(),null,android.database.sqlite.SQLiteDatabase.OPEN_READONLY);
+         Cursor c=db.rawQuery("SELECT count(*) FROM synthetic_messages",null)) { assertTrue(c.moveToFirst()); assertEquals(0,c.getInt(0)); }
+    String xml="<map><int name='last_app_subscription_id' value='3'/><string name='icc_id_for_app_subscription_id_1'>synthetic</string><string name='number_for_app_subscription_id_1'>number</string><string name='number_for_app_subscription_id_19'>inactive</string><string name='pref_subscriptions'>saved &amp; kept</string><boolean name='flag' value='true'/><long name='long' value='17'/><float name='float' value='1.5'/><set name='set'><string>one</string><string>two &amp; three</string></set></map>";
+    byte[] secure={4,5}, session={6,7};
+    ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+    try (java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(bytes)) {
+      zipEntry(zip,"databases/messages.db",mainBytes); zipEntry(zip,"databases/messages.db-wal",walBytes);
+      zipEntry(zip,"databases/messages.db-shm",shmBytes); zipEntry(zip,TARGET,xml.getBytes(StandardCharsets.UTF_8));
+      zipEntry(zip,"shared_prefs/SecureSMS-Preferences.xml",secure); zipEntry(zip,"files/sessions-v2/1.1",session);
+    }
+    EncryptedBackupExporter.stagePreparedImport(context,new java.io.ByteArrayInputStream(bytes.toByteArray()),
+        stage -> SilenceBackupAdapter.applyConfirmedAssociation(stage,7,1,19));
+    assertTrue(new File(context.getNoBackupFilesDir(),"pending_encrypted_restore.marker").isFile());
+    assertTrue(EncryptedBackupExporter.applyPendingRestoreIfAny(context));
+    assertFalse(new File(context.getNoBackupFilesDir(),"pending_encrypted_restore.marker").exists());
+    File restoredPrefs=new File(root,TARGET);
+    Map<String,Object> expected=new HashMap<>();
+    expected.put("last_app_subscription_id",19); expected.put("app_subscription_id_for_device_subscription_id_7",1);
+    expected.put("icc_id_for_app_subscription_id_1","synthetic"); expected.put("number_for_app_subscription_id_1","number");
+    expected.put("number_for_app_subscription_id_19","inactive"); expected.put("pref_subscriptions","saved & kept");
+    expected.put("flag",true); expected.put("long",17L); expected.put("float",1.5f);
+    expected.put("set",new java.util.HashSet<>(Arrays.asList("one","two & three")));
+    assertEquals(expected,readTypedPreferences(restoredPrefs));
+    assertArrayEquals(secure,read(new File(root,"shared_prefs/SecureSMS-Preferences.xml")));
+    assertArrayEquals(session,read(new File(root,"files/sessions-v2/1.1")));
+    File restored=new File(root,"databases/messages.db");
+    try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(restored.getAbsolutePath(),null,android.database.sqlite.SQLiteDatabase.OPEN_READONLY);
+         Cursor cursor=db.rawQuery("SELECT default_subscription_id FROM recipient_preferences ORDER BY rowid",null)) {
+      assertTrue(cursor.moveToNext()); assertEquals(-1,cursor.getInt(0));
+      assertTrue(cursor.moveToNext()); assertEquals(2,cursor.getInt(0)); assertFalse(cursor.moveToNext());
+      try (Cursor history=db.rawQuery("SELECT subscription_id,body FROM synthetic_messages",null)) {
+        assertTrue(history.moveToFirst()); assertEquals(1,history.getInt(0)); assertEquals("wal-only",history.getString(1)); assertFalse(history.moveToNext());
+      }
+    }
+  }
+
+  private static void zipEntry(java.util.zip.ZipOutputStream zip,String path,byte[] data) throws IOException {
+    zip.putNextEntry(new java.util.zip.ZipEntry(path)); zip.write(data); zip.closeEntry();
+  }
+
+  private static Map<String,Object> readTypedPreferences(File file) throws Exception {
+    Map<String,Object> result=new HashMap<>();
+    org.xmlpull.v1.XmlPullParser parser=android.util.Xml.newPullParser();
+    try (FileInputStream input=new FileInputStream(file)) {
+      parser.setInput(input,null);
+      while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+        if (parser.getEventType() != org.xmlpull.v1.XmlPullParser.START_TAG || parser.getDepth()!=2) continue;
+        String type=parser.getName(), key=parser.getAttributeValue(null,"name"), value=parser.getAttributeValue(null,"value");
+        Object parsed;
+        if ("string".equals(type)) parsed=parser.nextText();
+        else if ("int".equals(type)) parsed=Integer.valueOf(value);
+        else if ("long".equals(type)) parsed=Long.valueOf(value);
+        else if ("float".equals(type)) parsed=Float.valueOf(value);
+        else if ("boolean".equals(type)) parsed=Boolean.valueOf(value);
+        else if ("set".equals(type)) {
+          java.util.Set<String> set=new java.util.HashSet<>();
+          while (parser.next() != org.xmlpull.v1.XmlPullParser.END_TAG || parser.getDepth()!=2) {
+            if (parser.getEventType()==org.xmlpull.v1.XmlPullParser.START_TAG && parser.getDepth()==3) {
+              assertEquals("string",parser.getName()); assertTrue(set.add(parser.nextText()));
+            }
+          }
+          parsed=set;
+        } else throw new AssertionError("Unexpected preference type: "+type);
+        assertNotNull(key); assertNull(result.put(key,parsed));
+      }
+    }
+    return result;
+  }
+
+  @Test public void malformedDatabaseAndRecipientTriggerDoNotPublishMarker() throws Exception {
+    File destinationDb=new File(root,"databases/messages.db"); assertTrue(destinationDb.getParentFile().mkdirs());
+    try (FileOutputStream out=new FileOutputStream(destinationDb)) { out.write(new byte[]{8,9}); }
+    File destinationPrefs=new File(root,TARGET); assertTrue(destinationPrefs.getParentFile().mkdirs());
+    try (FileOutputStream out=new FileOutputStream(destinationPrefs)) { out.write(new byte[]{5,6}); }
+    File dbFile=new File(root,"trigger.db");
+    try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(dbFile,null)) {
+      db.execSQL("CREATE TABLE recipient_preferences (default_subscription_id INTEGER)");
+      db.execSQL("CREATE TRIGGER unexpected AFTER UPDATE ON recipient_preferences BEGIN SELECT 1; END");
+    }
+    for (byte[] database : new byte[][]{read(dbFile),new byte[]{1,2,3}}) {
+      ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+      try (java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(bytes)) {
+        zip.putNextEntry(new java.util.zip.ZipEntry("databases/messages.db")); zip.write(database); zip.closeEntry();
+        zip.putNextEntry(new java.util.zip.ZipEntry(TARGET)); zip.write("<map/>".getBytes(StandardCharsets.UTF_8)); zip.closeEntry();
+      }
+      try {
+        EncryptedBackupExporter.stagePreparedImport(context,new java.io.ByteArrayInputStream(bytes.toByteArray()),
+            stage -> SilenceBackupAdapter.applyConfirmedAssociation(stage,7,1,19));
+        fail("Invalid staged database must be rejected");
+      } catch (IOException expected) { }
+      assertFalse(new File(context.getNoBackupFilesDir(),"pending_encrypted_restore.marker").exists());
+      assertFalse(new File(context.getNoBackupFilesDir(),"restore_staging").exists());
+      assertArrayEquals(new byte[]{8,9},read(destinationDb)); assertArrayEquals(new byte[]{5,6},read(destinationPrefs));
+    }
+  }
+
+  @Test public void isolatedMetadataPreparationKeepsOperationsAndSourceSeparate() throws Exception {
+    byte[] defaults="<map><string name='icc_id_for_app_subscription_id_1'>synthetic</string></map>".getBytes(StandardCharsets.UTF_8);
+    byte[] secure="<map><string name='pref_identity_public_curve25519_1'>p</string><string name='pref_identity_private_curve25519_1'>q</string></map>".getBytes(StandardCharsets.UTF_8);
+    files.putByteArray(LEGACY,defaults); files.putByteArray("shared_prefs/SecureSMS-Preferences.xml",secure); configure("");
+    try (SilenceBackupAdapter.PreparedMetadata first=SilenceBackupAdapter.prepareWithMetadata(context,tree);
+         SilenceBackupAdapter.PreparedMetadata second=SilenceBackupAdapter.prepareWithMetadata(context,tree)) {
+      assertArrayEquals(defaults,first.observation().snapshot.file(TARGET));
+      assertArrayEquals(secure,first.observation().snapshot.file("shared_prefs/SecureSMS-Preferences.xml"));
+      assertNull(first.observation().snapshot.file("files/sessions-v2/44.1"));
+      assertEquals(org.jimvixx.smsecure.migration.restore.RestoreSubscriptionPlanner.Presence.PRESENT,first.observation().backup.namespaces.get(1).sessions);
+      File legacyArchive=SilenceBackupAdapter.createArchive(context,tree);
+      assertNotNull(first.observation()); assertNotNull(second.observation()); assertTrue(legacyArchive.delete());
+      assertFalse(new File(context.getNoBackupFilesDir(),"pending_encrypted_restore.marker").exists());
+    }
+  }
+
+  @Test public void unchangedSelfBindingWithMatchingIccStagesWithoutTransformation() throws Exception {
+    byte[] defaults=("<map><int name='app_subscription_id_for_device_subscription_id_1' value='1'/>" +
+        "<int name='last_app_subscription_id' value='19'/>" +
+        "<string name='icc_id_for_app_subscription_id_1'>synthetic-icc</string></map>").getBytes(StandardCharsets.UTF_8);
+    byte[] secure=("<map><string name='pref_identity_public_curve25519_1'>synthetic-public</string>" +
+        "<string name='pref_identity_private_curve25519_1'>synthetic-private</string></map>").getBytes(StandardCharsets.UTF_8);
+    byte[] session=new byte[]{9,8,7};
+    File sourceDb=new File(root,"synthetic-source.db");
+    try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(sourceDb,null)) {
+      db.execSQL("CREATE TABLE recipient_preferences (default_subscription_id INTEGER)");
+      db.execSQL("INSERT INTO recipient_preferences VALUES (1)");
+    }
+    byte[] database=read(sourceDb);
+    files.putByteArray(LEGACY,defaults); files.putByteArray("shared_prefs/SecureSMS-Preferences.xml",secure);
+    files.putByteArray("files/sessions-v2/44.1",session); files.putByteArray("databases/messages.db",database);
+    files.putByteArray("databases/_jobqueue-SilenceJobs",new byte[]{1});
+    files.putByteArray("databases/_jobqueue-SMSecureJobs-wal",new byte[]{2}); configure("");
+    org.jimvixx.smsecure.migration.restore.RestoreSubscriptionPlanner.Snapshot active=
+        new org.jimvixx.smsecure.migration.restore.RestoreSubscriptionPlanner.Snapshot(
+            java.util.Collections.singletonMap(1,"synthetic-icc"),
+            org.jimvixx.smsecure.migration.restore.RestoreSubscriptionPlanner.Evidence.KNOWN,
+            org.jimvixx.smsecure.migration.restore.RestoreSubscriptionPlanner.Evidence.KNOWN);
+    try (SilenceBackupAdapter.PreparedMetadata prepared=SilenceBackupAdapter.prepareWithMetadata(context,tree)) {
+      org.jimvixx.smsecure.migration.restore.RestoreSubscriptionPlanner.Backup backup=prepared.backup();
+      org.jimvixx.smsecure.migration.restore.RestoreAssociationPlanner.Result result=prepared.assess(active,null);
+      assertEquals(org.jimvixx.smsecure.migration.restore.RestoreAssociationPlanner.Decision.PRESERVE,result.decision);
+      assertEquals(backup.bindings,result.bindings); assertEquals(Integer.valueOf(1),result.bindings.get(1));
+      assertEquals(19,backup.lastId); assertEquals(19,result.highWater);
+      prepared.stage(context,stage -> {
+        org.jimvixx.smsecure.migration.restore.RestoreAssociationPlanner.Result checked=prepared.assess(active,null);
+        assertEquals(org.jimvixx.smsecure.migration.restore.RestoreAssociationPlanner.Decision.PRESERVE,checked.decision);
+        assertEquals(backup.bindings,checked.bindings); assertEquals(19,checked.highWater);
+        assertArrayEquals(defaults,read(new File(stage,TARGET)));
+        assertArrayEquals(secure,read(new File(stage,"shared_prefs/SecureSMS-Preferences.xml")));
+        assertArrayEquals(session,read(new File(stage,"files/sessions-v2/44.1")));
+        assertArrayEquals(database,read(new File(stage,"databases/messages.db")));
+        assertFalse(new File(stage,"databases/_jobqueue-SilenceJobs").exists());
+        assertFalse(new File(stage,"databases/_jobqueue-SMSecureJobs-wal").exists());
+      });
+    }
+    assertTrue(EncryptedBackupExporter.applyPendingRestoreIfAny(context));
+    assertArrayEquals(defaults,read(new File(root,TARGET)));
+    assertArrayEquals(secure,read(new File(root,"shared_prefs/SecureSMS-Preferences.xml")));
+    assertArrayEquals(session,read(new File(root,"files/sessions-v2/44.1")));
+    assertFalse(new File(root,"databases/_jobqueue-SilenceJobs").exists());
+    assertFalse(new File(root,"databases/_jobqueue-SMSecureJobs-wal").exists());
+    try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(
+        new File(root,"databases/messages.db").getAbsolutePath(),null,android.database.sqlite.SQLiteDatabase.OPEN_READONLY);
+         Cursor cursor=db.rawQuery("SELECT default_subscription_id FROM recipient_preferences",null)) {
+      assertTrue(cursor.moveToFirst()); assertEquals(1,cursor.getInt(0)); assertFalse(cursor.moveToNext());
+    }
+  }
+
+  @Test public void isolatedMetadataPreparationRejectsProviderFaultsAndPreferenceBackups() throws Exception {
+    files.putByteArray("shared_prefs/SecureSMS-Preferences.xml", "<map/>".getBytes(StandardCharsets.UTF_8));
+    for (String fault : Arrays.asList("listing", "unreadable", "loading", "error", "null-error", "duplicate")) {
+      configure(fault);
+      try { SilenceBackupAdapter.prepareWithMetadata(context,tree); fail("Expected provider failure"); }
+      catch (java.io.IOException expected) { }
+      File[] remaining=context.getCacheDir().listFiles(file -> file.getName().startsWith("silence-prepared-"));
+      assertNotNull(remaining); assertEquals(0,remaining.length);
+    }
+    configure("");
+    for (String backup : Arrays.asList("shared_prefs/org.smssecure.smssecure_preferences.xml.bak", "shared_prefs/org.jimvixx.smsecure_preferences.xml.bak", "shared_prefs/SecureSMS-Preferences.xml.bak")) {
+      files.putByteArray(backup,"<map/>".getBytes(StandardCharsets.UTF_8)); configure("");
+      try { SilenceBackupAdapter.prepareWithMetadata(context,tree); fail("Expected backup preference refusal"); }
+      catch (java.io.IOException expected) { }
+      files.remove(backup);
+    }
+  }
+
+  @Test public void isolatedMetadataPreparationCancellationLeavesNoMarkerOrOperation() throws Exception {
+    files.putByteArray("shared_prefs/SecureSMS-Preferences.xml", "<map/>".getBytes(StandardCharsets.UTF_8)); configure("");
+    Thread.currentThread().interrupt();
+    try { SilenceBackupAdapter.prepareWithMetadata(context,tree); fail("Expected cancellation"); }
+    catch (java.io.InterruptedIOException expected) { }
+    finally { Thread.interrupted(); }
+    File[] remaining=context.getCacheDir().listFiles(file -> file.getName().startsWith("silence-prepared-"));
+    assertNotNull(remaining); assertEquals(0,remaining.length);
+    assertFalse(new File(context.getNoBackupFilesDir(),"pending_encrypted_restore.marker").exists());
+  }
+
   @Test public void missingOrEmptyRequiredFilesFailWithoutStaging() throws Exception {
     for (String path : Arrays.asList("databases/messages.db", LEGACY, "shared_prefs/SecureSMS-Preferences.xml")) {
       byte[] saved = files.getByteArray(path);
@@ -187,14 +422,17 @@ public class SilenceBackupAdapterTest {
     assertNoPendingRestore();
   }
 
-  @Test public void failedRestoreClearsPartialStagingAndPreviousMarker() throws Exception {
-    File archive = normalArchive();
-    EncryptedBackupExporter.stageImportFromUri(context, Uri.fromFile(archive));
-    try {
-      EncryptedBackupExporter.stageImportFromUri(context, Uri.fromFile(new File(root, "missing.zip")));
-      fail("Expected read failure");
-    } catch (IOException expected) { /* Expected. */ }
-    assertNoPendingRestore();
+  @Test public void pendingRestoreRejectsNativeAndSilenceWithoutChangingBytes() throws Exception {
+    EncryptedBackupExporter.stageImportFromUri(context, Uri.fromFile(normalArchive()));
+    File marker = new File(context.getNoBackupFilesDir(), "pending_encrypted_restore.marker");
+    File staged = new File(context.getNoBackupFilesDir(), "restore_staging/databases/messages.db");
+    byte[] markerBefore = read(marker), stagedBefore = read(staged);
+    try { EncryptedBackupExporter.stageImportFromUri(context, Uri.fromFile(normalArchive())); fail("Expected pending restore conflict"); }
+    catch (IOException expected) { /* Expected. */ }
+    assertArrayEquals(markerBefore, read(marker)); assertArrayEquals(stagedBefore, read(staged));
+    try { SilenceBackupAdapter.stageImport(context, tree); fail("Expected pending restore conflict"); }
+    catch (IOException expected) { /* Expected. */ }
+    assertArrayEquals(markerBefore, read(marker)); assertArrayEquals(stagedBefore, read(staged));
   }
 
   @Test public void interruptedRestoreClearsStagingAndMarker() throws Exception {
@@ -337,7 +575,7 @@ public class SilenceBackupAdapterTest {
     }
     return result;
   }
-  private static byte[] read(File file) throws Exception {
+  private static byte[] read(File file) throws IOException {
     try (FileInputStream input = new FileInputStream(file); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
       byte[] buffer = new byte[4096]; int read;
       while ((read = input.read(buffer)) != -1) out.write(buffer, 0, read);

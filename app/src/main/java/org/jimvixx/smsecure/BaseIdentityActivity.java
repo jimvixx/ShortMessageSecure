@@ -196,7 +196,13 @@ public abstract class BaseIdentityActivity extends PassphraseRequiredActionBarAc
   }
 
   private void renderAndPopulateLocal() {
-    if (identityFingerprint == null || identityTextCode == null || identityQr == null) return;
+    if (identityFingerprint == null || identityTextCode == null || identityQr == null) {
+      localHexRaw = null;
+      localBase64Raw = null;
+      qrBitmap = null;
+      updateActionAvailability();
+      return;
+    }
 
     if (localIdentityKey == null) {
       identityFingerprint.setText(R.string.IdentityActivity__you_do_not_have_an_identity_key);
@@ -205,6 +211,7 @@ public abstract class BaseIdentityActivity extends PassphraseRequiredActionBarAc
       localHexRaw = null;
       localBase64Raw = null;
       qrBitmap = null;
+      updateActionAvailability();
       return;
     }
 
@@ -225,6 +232,15 @@ public abstract class BaseIdentityActivity extends PassphraseRequiredActionBarAc
       identityQr.setImageDrawable(null);
       Toast.makeText(this, R.string.IdentityActivity__failed_to_render, Toast.LENGTH_LONG).show();
     }
+    updateActionAvailability();
+  }
+
+  private void updateActionAvailability() {
+    if (copyFingerprint != null) copyFingerprint.setEnabled(localHexRaw != null && !localHexRaw.isEmpty());
+    if (shareFingerprint != null) shareFingerprint.setEnabled(localHexRaw != null && !localHexRaw.isEmpty());
+    if (copyTextCode != null) copyTextCode.setEnabled(localBase64Raw != null && !localBase64Raw.isEmpty());
+    if (shareTextCode != null) shareTextCode.setEnabled(localBase64Raw != null && !localBase64Raw.isEmpty());
+    if (shareQrImage != null) shareQrImage.setEnabled(qrBitmap != null);
   }
 
   protected final int calculateQrSizePx() {

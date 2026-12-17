@@ -393,6 +393,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Поділитися журналом</string>
     <string name="log_submit__collecting_logs">Збирання журналу…</string>
+    <string name="log_submit__consent_disclosure">Надіслати діагностичну інформацію для усунення несправностей? Звіт може містити інформацію про додаток та пристрій, зіставлення ідентифікаторів SIM-підписок, відомості про наявність ключів ідентифікації та кількість сеансів.\n\nНадіслані діагностичні звіти автоматично видаляються протягом 14 днів.</string>
     <string name="log_submit__interrupted">Результат попереднього завантаження недоступний. Щоб надіслати новий звіт, повторно відкрийте надсилання логу.</string>
     <string name="log_submit__log_collect_failed">Не вдалося зібрати журнал.</string>
     <string name="log_submit__log_save_failed">Не вдалося зберегти лог.</string>
@@ -686,6 +687,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Зображення привітання</string>
     <string name="recipient_preferences__muted_when_blocked">Приглушено під час блокування</string>
+    <string name="silence_restore_ambiguous_warning">Не вдалося визначити відповідність SIM-карток даним резервної копії. Продовжити без змін? Ваша попередня криптографічна ідентичність або захищені чати можуть бути недоступними.</string>
+    <string name="silence_restore_association_confirmation">Пов’язати поточну SIM-картку (ID %1$d) із криптографічною ідентичністю з резервної копії (ID %2$d)? Збережені налаштування надсилання для цієї ідентичності буде скинуто.</string>
+    <string name="silence_restore_association_unchanged_confirmation">Зберегти наявний зв’язок між поточною SIM-карткою (ID %1$d) та криптографічною ідентичністю з резервної копії (ID %2$d)? Збережені налаштування надсилання залишаться без змін.</string>
     <string name="sms_delivery_interworking_error">Помилка доставки: взаємодія мереж недоступна (0x45).</string>
     <string name="sms_delivery_network_error">Помилка доставки: код мережі %1$d.</string>
     <string name="WelcomeActivity_action_required">Потрібна дія!</string>

@@ -17,6 +17,23 @@
 
 package org.jimvixx.smsecure.util.dualsim;
 
+import org.jimvixx.smsecure.crypto.MasterSecret;
+import org.jimvixx.smsecure.crypto.IdentityKeyUtil;
+import org.jimvixx.smsecure.crypto.storage.SMSecureSessionStore;
+import org.jimvixx.smsecure.recipients.RecipientFactory;
+import org.jimvixx.smsecure.recipients.Recipient;
+import org.jimvixx.smsecure.logging.Log;
+import org.whispersystems.libsignal.SignalProtocolAddress;
+import org.whispersystems.libsignal.state.SessionRecord;
+import org.whispersystems.libsignal.ecc.Curve;
+import org.whispersystems.libsignal.ratchet.ChainKey;
+import org.whispersystems.libsignal.kdf.HKDF;
+import java.io.File;
+import java.nio.file.Files;
+import java.security.SecureRandom;
+import javax.crypto.KeyGenerator;
+import javax.crypto.spec.SecretKeySpec;
+
 import android.Manifest;
 import android.content.Context;
 import android.telephony.SmsManager;
@@ -41,7 +58,9 @@ import java.util.List;
 import org.jimvixx.smsecure.util.SMSecurePreferences;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.mockito.MockedStatic;
 
 import java.util.Arrays;
@@ -55,6 +74,8 @@ import static org.mockito.Mockito.*;
 /** Uses persisted synthetic mappings and the production manager; never accesses a device. */
 @SuppressWarnings("deprecation")
 public class SubscriptionMappingDiagnosticsTest {
+
+  @Rule public final TemporaryFolder temporaryFolder = new TemporaryFolder();
 
   @Test public void subscriptionNumberKeepsDefaultSmsRoleCompatibleAccessor() {
     Context modernContext = mock(Context.class);
@@ -229,6 +250,151 @@ public class SubscriptionMappingDiagnosticsTest {
     assertNotEquals(7, appId(33));
     assertFalse(manager.getActiveSubscriptionInfo(7).isPresent());
     assertEquals("icc-A", SMSecurePreferences.getIccIdForSubscriptionId(context, 7));
+  }
+
+  @Test public void silence211NumberOnlyAllocatesNewAppId() {
+    seedSilence211NumberOnly();
+    active = Collections.singletonList(phone(1, "synthetic-number", null));
+
+    List<SubscriptionInfoCompat> subscriptions = manager.getActiveSubscriptionInfoList();
+
+    assertEquals(1, subscriptions.size());
+    assertEquals(1, subscriptions.get(0).getDeviceSubscriptionId());
+    assertEquals(2, subscriptions.get(0).getSubscriptionId());
+    assertEquals(2, appId(1));
+    assertEquals(211, SMSecurePreferences.getLastVersionCode(context));
+    assertEquals("synthetic-number", SMSecurePreferences.getNumberForSubscriptionId(context, 1));
+  }
+
+  @Test public void silence211ValidDeviceBindingPreservesAppId() {
+    seedSilence211NumberOnly();
+    SMSecurePreferences.setAppSubscriptionId(context, 7, 1);
+    active = Collections.singletonList(phone(7, "synthetic-number", null));
+
+    List<SubscriptionInfoCompat> subscriptions = manager.getActiveSubscriptionInfoList();
+
+    assertEquals(1, subscriptions.size());
+    assertEquals(1, subscriptions.get(0).getSubscriptionId());
+    assertEquals(1, appId(7));
+  }
+
+  @Test public void silence211UniqueIccPreservesAppIdWithoutDeviceBinding() {
+    seedSilence211NumberOnly();
+    SMSecurePreferences.setIccIdForSubscriptionId(context, 1, "synthetic-icc");
+    active = Collections.singletonList(phone(1, "synthetic-number", "synthetic-icc"));
+
+    List<SubscriptionInfoCompat> subscriptions = manager.getActiveSubscriptionInfoList();
+
+    assertEquals(1, subscriptions.size());
+    assertEquals(1, subscriptions.get(0).getSubscriptionId());
+    assertEquals(1, appId(1));
+  }
+
+  @Test public void hypotheticalReversedRecordIsNotAutomaticallyInverted() {
+    seedSilence211NumberOnly();
+    stored.put("app_subscription_id_for_device_subscription_id_1", 7);
+    active = Collections.singletonList(phone(7, "synthetic-number", null));
+
+    List<SubscriptionInfoCompat> subscriptions = manager.getActiveSubscriptionInfoList();
+
+    assertEquals(2, subscriptions.get(0).getSubscriptionId());
+    assertEquals(7, stored.get("app_subscription_id_for_device_subscription_id_1"));
+    assertEquals(2, appId(7));
+  }
+
+  @Test public void hypotheticalMixedRecordsAreReadAsForwardMappings() {
+    seedSilence211NumberOnly();
+    stored.put("app_subscription_id_for_device_subscription_id_1", 7);
+    stored.put("app_subscription_id_for_device_subscription_id_7", 1);
+    active = Arrays.asList(phone(1, null, null), phone(7, null, null));
+
+    List<SubscriptionInfoCompat> subscriptions = manager.getActiveSubscriptionInfoList();
+
+    assertEquals(7, subscriptions.get(0).getSubscriptionId());
+    assertEquals(1, subscriptions.get(1).getSubscriptionId());
+    assertEquals(7, appId(1));
+    assertEquals(1, appId(7));
+  }
+
+  private void seedSilence211NumberOnly() {
+    // Populate the values that a Silence export can carry, without assuming a device binding.
+    stored.put("last_version_code", 211);
+    stored.put("last_app_subscription_id", 1);
+    stored.put("number_for_app_subscription_id_1", "synthetic-number");
+  }
+
+  @Test public void syntheticIdentityAndSessionRemainUnderOriginalAppId() throws Exception {
+    // Replace recipient lookup before constructing either store: no database singleton is touched.
+    File root = temporaryFolder.newFolder("subscription-crypto");
+    SharedPreferences secure = mock(SharedPreferences.class);
+    SharedPreferences.Editor secureEditor = mock(SharedPreferences.Editor.class);
+    Map<String, String> keys = new HashMap<>();
+    when(context.getFilesDir()).thenReturn(root);
+    when(context.getSharedPreferences(eq("SecureSMS-Preferences"), anyInt())).thenReturn(secure);
+    when(secure.edit()).thenReturn(secureEditor);
+    when(secure.contains(anyString())).thenAnswer(i -> keys.containsKey(i.getArgument(0)));
+    when(secure.getString(anyString(), nullable(String.class))).thenAnswer(i -> keys.getOrDefault(i.getArgument(0), i.getArgument(1)));
+    when(secureEditor.putString(anyString(), anyString())).thenAnswer(i -> {
+      keys.put(i.getArgument(0), i.getArgument(1));
+      return secureEditor;
+    });
+    when(secureEditor.commit()).thenReturn(true);
+
+    KeyGenerator aes = KeyGenerator.getInstance("AES");
+    aes.init(128);
+    KeyGenerator mac = KeyGenerator.getInstance("HmacSHA1");
+    MasterSecret secret = new MasterSecret(
+            new SecretKeySpec(aes.generateKey().getEncoded(), "AES"),
+            new SecretKeySpec(mac.generateKey().getEncoded(), "HmacSHA1"));
+    Recipient recipient = mock(Recipient.class);
+    Recipients recipients = mock(Recipients.class);
+    when(recipient.getRecipientId()).thenReturn(123L);
+    when(recipients.getPrimaryRecipient()).thenReturn(recipient);
+    SignalProtocolAddress address = new SignalProtocolAddress("synthetic-recipient", 1);
+
+    try (MockedStatic<RecipientFactory> factory = mockStatic(RecipientFactory.class);
+         MockedStatic<Log> log = mockStatic(Log.class)) {
+      factory.when(() -> RecipientFactory.getRecipientsFromString(context, "synthetic-recipient", true)).thenReturn(recipients);
+      IdentityKeyUtil.generateIdentityKeys(context, secret, 1, false);
+      String fingerprint = IdentityKeyUtil.getIdentityKey(context, 1).getFingerprint();
+      Map<String, String> originalKeys = new HashMap<>(keys);
+      SMSecureSessionStore original = new SMSecureSessionStore(context, secret, 1);
+      SMSecureSessionStore initiallyAbsent = new SMSecureSessionStore(context, secret, 2);
+      SessionRecord record = new SessionRecord();
+      record.getSessionState().setSessionVersion(3);
+      byte[] chain = new byte[32];
+      new SecureRandom().nextBytes(chain);
+      record.getSessionState().setSenderChain(Curve.generateKeyPair(),
+              new ChainKey(HKDF.createFor(3), chain, 0));
+      original.storeSession(address, record);
+      File sessionFile = new File(root, "sessions-v2/123.1");
+      byte[] bytes = Files.readAllBytes(sessionFile.toPath());
+      assertTrue(original.containsSession(address));
+      assertFalse(initiallyAbsent.containsSession(address));
+      assertEquals(fingerprint, IdentityKeyUtil.getIdentityKeyPair(context, secret, 1).getPublicKey().getFingerprint());
+      assertArrayEquals(record.serialize(), original.loadSession(address).serialize());
+      assertNull(IdentityKeyUtil.getIdentityKeyPair(context, secret, 2));
+
+      seedSilence211NumberOnly();
+      active = Collections.singletonList(phone(1, "synthetic-number", null));
+      List<SubscriptionInfoCompat> resolved = manager.getActiveSubscriptionInfoList();
+      assertEquals(1, resolved.size());
+      assertEquals(1, resolved.get(0).getDeviceSubscriptionId());
+      int resolvedAppId = resolved.get(0).getSubscriptionId();
+      assertEquals(2, resolvedAppId);
+      assertEquals(resolvedAppId, appId(1));
+
+      SMSecureSessionStore allocated = new SMSecureSessionStore(context, secret, resolvedAppId);
+      assertFalse(allocated.containsSession(address));
+      assertNull(IdentityKeyUtil.getIdentityKeyPair(context, secret, resolvedAppId));
+      assertTrue(original.containsSession(address));
+      assertEquals(fingerprint, IdentityKeyUtil.getIdentityKeyPair(context, secret, 1).getPublicKey().getFingerprint());
+      assertArrayEquals(record.serialize(), original.loadSession(address).serialize());
+      assertArrayEquals(chain, original.loadSession(address).getSessionState().getSenderChainKey().getKey());
+      assertEquals(originalKeys, keys);
+      assertArrayEquals(bytes, Files.readAllBytes(sessionFile.toPath()));
+      assertFalse(new File(root, "sessions-v2/123." + resolvedAppId).exists());
+    }
   }
 
   @Test public void differentIccWithSameHistoricalNumberGetsIndependentId() {

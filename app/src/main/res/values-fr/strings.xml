@@ -384,6 +384,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Partager le journal</string>
     <string name="log_submit__collecting_logs">Collecte des journaux…</string>
+    <string name="log_submit__consent_disclosure">Envoyer des informations de diagnostic à des fins de dépannage ? Le rapport peut inclure des informations sur l’application et l’appareil, les correspondances d’abonnement SIM, la présence d’une clé d’identité et le nombre de sessions.\n\nLes rapports de diagnostic envoyés sont automatiquement supprimés dans un délai de 14 jours.</string>
     <string name="log_submit__interrupted">Le résultat du dernier envoi n’est pas disponible. Rouvrez la fenêtre « Envoyer le journal » si vous souhaitez envoyer un nouveau rapport.</string>
     <string name="log_submit__log_collect_failed">Échec de la collecte du journal.</string>
     <string name="log_submit__log_save_failed">Impossible d’enregistrer le journal.</string>
@@ -673,6 +674,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Image de bienvenue</string>
     <string name="recipient_preferences__muted_when_blocked">Silencieux lorsque bloqué</string>
+    <string name="silence_restore_ambiguous_warning">L’association de l’abonnement de sauvegarde ne peut pas être déterminée. Souhaitez-vous continuer sans la modifier ? Il se peut que votre identité précédente ou vos conversations sécurisées ne soient plus disponibles.</string>
+    <string name="silence_restore_association_confirmation">Souhaitez-vous associer l’abonnement actuel %1$d à l’identité de sauvegarde de l’abonnement %2$d ? Les choix d’envoi enregistrés pour cette identité seront effacés.</string>
+    <string name="silence_restore_association_unchanged_confirmation">Souhaitez-vous conserver l’association existante entre l’abonnement actuel %1$d et l’identité de secours %2$d ? Les choix d’envoi enregistrés resteront inchangés.</string>
     <string name="sms_delivery_interworking_error">Échec de la livraison : interconnexion des réseaux indisponible (0x45).</string>
     <string name="sms_delivery_network_error">Échec de la livraison : code réseau %1$d.</string>
     <string name="WelcomeActivity_action_required">Action nécessaire !</string>

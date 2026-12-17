@@ -384,6 +384,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Partajare jurnal</string>
   <string name="log_submit__collecting_logs">Colectare jurnal…</string>
+  <string name="log_submit__consent_disclosure">Doriți să trimiteți informații de diagnosticare pentru rezolvarea problemelor? Raportul poate include informații despre aplicație și dispozitiv, corespondențele abonamentelor SIM, prezența cheilor de identitate și numărul de sesiuni.\n\nRapoartele de diagnosticare trimise sunt șterse automat în termen de 14 zile.</string>
   <string name="log_submit__interrupted">Rezultatul încărcării anterioare nu este disponibil. Deschideți din nou „Trimite jurnal” dacă doriți să trimiteți un nou raport.</string>
   <string name="log_submit__log_collect_failed">Colectarea jurnalului a eșuat.</string>
   <string name="log_submit__log_save_failed">Nu s-a putut salva jurnalul.</string>
@@ -673,6 +674,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagine de bun venit</string>
   <string name="recipient_preferences__muted_when_blocked">Silențios când este blocat</string>
+  <string name="silence_restore_ambiguous_warning">Nu se poate stabili asocierea abonamentului de backup. Doriți să continuați fără a modifica setările? Este posibil ca identitatea dvs. anterioară sau conversațiile securizate să nu fie disponibile.</string>
+  <string name="silence_restore_association_confirmation">Doriți să asociați abonamentul curent %1$d cu identitatea de rezervă pentru abonamentul %2$d? Opțiunile de trimitere salvate pentru acea identitate vor fi șterse.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Doriți să continuați să utilizați asocierea existentă între abonamentul curent %1$d și identitatea de rezervă %2$d? Opțiunile de trimitere salvate vor rămâne neschimbate.</string>
   <string name="sms_delivery_interworking_error">Livrare eșuată: interconectarea rețelelor nu este disponibilă (0x45).</string>
   <string name="sms_delivery_network_error">Livrare eșuată: cod de stare al rețelei %1$d.</string>
   <string name="WelcomeActivity_action_required">Acțiune necesară!</string>

@@ -384,6 +384,7 @@
   <!--log_submit-->
   <string name="log_submit__button_share_logs">Compartir registro</string>
   <string name="log_submit__collecting_logs">Recopilando registros…</string>
+  <string name="log_submit__consent_disclosure">¿Desea enviar información de diagnóstico para la resolución de problemas? El informe puede incluir información sobre la aplicación y el dispositivo, asignaciones de suscripciones SIM, presencia de claves de identidad y recuentos de sesiones.\n\nLos informes de diagnóstico enviados se eliminan automáticamente en un plazo de 14 días.</string>
   <string name="log_submit__interrupted">El resultado de la última carga no está disponible. Vuelve a abrir «Enviar registro» si quieres enviar un nuevo informe.</string>
   <string name="log_submit__log_collect_failed">No se ha podido recopilar el registro.</string>
   <string name="log_submit__log_save_failed">No se ha podido guardar el registro.</string>
@@ -673,6 +674,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagen de bienvenida</string>
   <string name="recipient_preferences__muted_when_blocked">Silenciado cuando está bloqueado</string>
+  <string name="silence_restore_ambiguous_warning">No se puede determinar la asociación de la suscripción de copia de seguridad. ¿Quieres continuar sin cambiarla? Es posible que tu identidad anterior o tus conversaciones seguras no estén disponibles.</string>
+  <string name="silence_restore_association_confirmation">¿Desea asociar la suscripción actual %1$d con la identidad de copia de seguridad de la suscripción %2$d? Se borrarán las opciones de envío guardadas para esa identidad.</string>
+  <string name="silence_restore_association_unchanged_confirmation">¿Desea seguir utilizando la asociación existente entre la suscripción actual %1$d y la identidad de respaldo %2$d? Las opciones de envío guardadas permanecerán sin cambios.</string>
   <string name="sms_delivery_interworking_error">Error de entrega: interconexión de redes no disponible (0x45).</string>
   <string name="sms_delivery_network_error">Error de entrega: código de red %1$d.</string>
   <string name="WelcomeActivity_action_required">¡Se requiere una acción!</string>

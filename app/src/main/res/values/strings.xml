@@ -414,6 +414,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Share log</string>
     <string name="log_submit__collecting_logs">Collecting log…</string>
+    <string name="log_submit__consent_disclosure">Send diagnostic information for troubleshooting? The report may include app and device information, SIM subscription mappings, identity key presence, and session counts.\n\nSubmitted diagnostic reports are automatically deleted within 14 days.</string>
     <string name="log_submit__interrupted">The previous upload result is unavailable. Reopen Submit log if you want to send a new report.</string>
     <string name="log_submit__log_collect_failed">Failed to collect log.</string>
     <string name="log_submit__log_save_failed">Could not save the log.</string>
@@ -722,6 +723,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Welcome image</string>
     <string name="recipient_preferences__muted_when_blocked">Muted when blocked</string>
+    <string name="silence_restore_ambiguous_warning">The backup subscription association cannot be determined. Continue without changing it? Your previous identity or secure conversations may be unavailable.</string>
+    <string name="silence_restore_association_confirmation">Associate current subscription %1$d with the backup identity for subscription %2$d? Saved sending choices for that identity will be cleared.</string>
+    <string name="silence_restore_association_unchanged_confirmation">Continue using the existing association between current subscription %1$d and backup identity %2$d? Saved sending choices will remain unchanged.</string>
     <string name="sms_delivery_interworking_error">Delivery failed: network interworking unavailable (0x45).</string>
     <string name="sms_delivery_network_error">Delivery failed: network status %1$d.</string>
     <string name="WelcomeActivity_action_required">Action required!</string>

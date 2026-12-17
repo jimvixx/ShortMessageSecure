@@ -375,6 +375,7 @@
     <!--log_submit-->
     <string name="log_submit__button_share_logs">Споделяне на лог</string>
     <string name="log_submit__collecting_logs">Събиране на лог…</string>
+    <string name="log_submit__consent_disclosure">Да се изпрати диагностична информация за отстраняване на проблеми? Докладът може да включва информация за приложението и устройството, съответствия на SIM абонамента, наличие на ключ за идентификация и брой сесии.\n\nИзпратените диагностични доклади се изтриват автоматично в рамките на 14 дни.</string>
     <string name="log_submit__interrupted">Резултатът от предишното качване не е наличен. Отворете отново „Изпращане на лог“, ако искате да изпратите нов отчет.</string>
     <string name="log_submit__log_collect_failed">Неуспешно събиране на лог.</string>
     <string name="log_submit__log_save_failed">Не е възможно да се запише логът.</string>
@@ -660,6 +661,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Изображение за добре дошли</string>
     <string name="recipient_preferences__muted_when_blocked">Заглушен при блокиране</string>
+    <string name="silence_restore_ambiguous_warning">Не може да бъде определена връзката с абонамента за архивиране. Да продължите, без да го променяте? Възможно е предишната ви самоличност или защитените ви разговори да не са достъпни.</string>
+    <string name="silence_restore_association_confirmation">Да се свърже текущият абонамент %1$d с резервната идентичност за абонамент %2$d? Запазените настройки за изпращане за тази идентичност ще бъдат изчистени.</string>
+    <string name="silence_restore_association_unchanged_confirmation">Да продължите ли да използвате съществуващата връзка между текущия абонамент %1$d и резервната идентичност %2$d? Запазените настройки за изпращане ще останат непроменени.</string>
     <string name="sms_delivery_interworking_error">Доставянето е неуспешно: взаимодействието между мрежите е недостъпно (0x45).</string>
     <string name="sms_delivery_network_error">Доставянето е неуспешно: мрежов код %1$d.</string>
     <string name="WelcomeActivity_action_required">Необходимо действие!</string>

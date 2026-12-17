@@ -411,6 +411,7 @@
 <!--log_submit-->
 <string name="log_submit__button_share_logs">مشاركة السجل</string>
 <string name="log_submit__collecting_logs">جمع السجلات…</string>
+<string name="log_submit__consent_disclosure">هل تريد إرسال معلومات تشخيصية لاستكشاف الأخطاء وإصلاحها؟ قد يتضمن التقرير معلومات عن التطبيق والجهاز، وتعيينات اشتراك بطاقة SIM، ووجود مفتاح الهوية، وعدد الجلسات.\n\nيتم حذف تقارير التشخيص المرسلة تلقائيًا في غضون 14 يومًا.</string>
 <string name="log_submit__interrupted">نتيجة التحميل السابقة غير متوفرة. أعد فتح «إرسال السجل» إذا كنت ترغب في إرسال تقرير جديد.</string>
 <string name="log_submit__log_collect_failed">فشل جمع السجل.</string>
 <string name="log_submit__log_save_failed">تعذر حفظ السجل.</string>
@@ -712,6 +713,9 @@
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">صورة الترحيب</string>
 <string name="recipient_preferences__muted_when_blocked">يتم كتم الصوت عند الحظر</string>
+<string name="silence_restore_ambiguous_warning">يتعذر تحديد ارتباط اشتراك النسخ الاحتياطي. هل تريد المتابعة دون تغييره؟ قد لا تكون هويتك السابقة أو محادثاتك الآمنة متاحة.</string>
+<string name="silence_restore_association_confirmation">هل تريد ربط الاشتراك الحالي %1$d بالهوية الاحتياطية للاشتراك %2$d؟ سيتم مسح خيارات الإرسال المحفوظة لتلك الهوية.</string>
+<string name="silence_restore_association_unchanged_confirmation">هل تريد الاستمرار في استخدام الارتباط الحالي بين الاشتراك الحالي %1$d والهوية الاحتياطية %2$d؟ ستبقى خيارات الإرسال المحفوظة دون تغيير.</string>
 <string name="sms_delivery_interworking_error">فشل التسليم: الاتصال بين الشبكات غير متاح (0x45).</string>
 <string name="sms_delivery_network_error">فشل التسليم: رمز حالة الشبكة %1$d.</string>
 <string name="WelcomeActivity_action_required">مطلوب اتخاذ إجراء!</string>
