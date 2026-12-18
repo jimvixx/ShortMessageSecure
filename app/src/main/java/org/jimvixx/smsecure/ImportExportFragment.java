@@ -480,12 +480,10 @@ public class ImportExportFragment extends Fragment {
         RestoreSubscriptionPlanner.Backup backup=prepared.backup();
         RestoreAssociationPlanner.Result assessment=prepared.assess(initial,null);
         RestoreAssociationPlanner.Choice choice=null;
-        int selectedDevice=-1, selectedHistorical=-1;
         if (assessment.decision == RestoreAssociationPlanner.Decision.INVALID) throw new IOException("Invalid restore association");
         if (assessment.decision == RestoreAssociationPlanner.Decision.NEEDS_CONFIRMATION &&
             initial.active.size() == 1 && backup.namespaces.size() == 1) {
           int device=initial.active.keySet().iterator().next(), historical=backup.namespaces.keySet().iterator().next();
-          selectedDevice=device; selectedHistorical=historical;
           choice=prepared.choice(initial,device,historical);
           assessment=prepared.assess(initial,choice);
         }
@@ -503,14 +501,12 @@ public class ImportExportFragment extends Fragment {
         if (ambiguous && changedDevice != -1) throw new IOException("Ambiguous association change");
         if (ambiguous || changedDevice != -1 || choice != null) {
           CountDownLatch decision=new CountDownLatch(1); AtomicBoolean accepted=new AtomicBoolean();
-          final int displayDevice=changedDevice != -1 ? changedDevice : selectedDevice;
-          final int displayHistorical=changedDevice != -1 ? changedHistorical : selectedHistorical;
           final boolean hasChange=changedDevice != -1;
           mainHandler.post(() -> {
             if (silenceCancelled != cancelled || !isAdded() || cancelled.get()) { decision.countDown(); return; }
             dismissProgressDialogIfShowing();
             int messageId=silenceConfirmationMessage(ambiguous,hasChange);
-            String message=ambiguous ? getString(messageId) : getString(messageId,displayDevice,displayHistorical);
+            String message=getString(messageId);
             silenceDecisionDialog=new AlertDialog.Builder(requireContext()).setIconAttribute(R.attr.dialog_alert_icon)
                 .setTitle(R.string.ImportFragment_silence_backup).setMessage(message)
                 .setPositiveButton(R.string.Import,(dialog,which) -> { accepted.set(true); decision.countDown(); })

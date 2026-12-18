@@ -674,9 +674,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">תמונת ברכה</string>
     <string name="recipient_preferences__muted_when_blocked">מושתק כאשר חסום</string>
-    <string name="silence_restore_ambiguous_warning">לא ניתן לקבוע את הקשר בין המנוי לגיבוי. האם ברצונך להמשיך מבלי לשנות זאת? ייתכן שהזהות הקודמת שלך או השיחות המאובטחות שלך לא יהיו זמינות.</string>
-    <string name="silence_restore_association_confirmation">האם ברצונך לשייך את המנוי הנוכחי %1$d לזהות הגיבוי של המנוי %2$d? אפשרויות השליחה שנשמרו עבור זהות זו יימחקו.</string>
-    <string name="silence_restore_association_unchanged_confirmation">האם ברצונך להמשיך להשתמש בקישור הקיים בין המנוי הנוכחי %1$d לבין הזהות הגיבוי %2$d? אפשרויות השליחה שנשמרו יישארו ללא שינוי.</string>
+    <string name="silence_restore_ambiguous_warning">SMSecure לא הצליח לקבוע כיצד להתאים את זהויות ההצפנה בגיבוי לכרטיסי ה-SIM הנוכחיים שלך.\n\nניתן לייבא את הגיבוי מבלי לשנות את שיוכי ה-SIM השמורים בו, אך ייתכן שזיהויות ההצפנה הקודמות שלך או השיחות המוצפנות לא יהיו זמינות.\n\nהאם ברצונך להמשיך?</string>
+    <string name="silence_restore_association_confirmation">האם ברצונך להשתמש בזהות ההצפנה מהגיבוי עם כרטיס ה-SIM הנוכחי שלך? פעולה זו תסייע בשחזור הגישה לשיחות המוצפנות שלך.\n\nהעדפות ה-SIM שנשמרו לשליחת הודעות באמצעות זהות זו יאופסו.</string>
+    <string name="silence_restore_association_unchanged_confirmation">האם ברצונך להשתמש בזהות ההצפנה מהגיבוי עם כרטיס ה-SIM הנוכחי שלך? פעולה זו תסייע בשחזור הגישה לשיחות המוצפנות שלך.\n\nהעדפות ה-SIM שנשמרו לשליחת הודעות יישארו ללא שינוי.</string>
     <string name="sms_delivery_interworking_error">המסירה נכשלה: חיבור בין רשתות אינו זמין (0x45).</string>
     <string name="sms_delivery_network_error">המסירה נכשלה: קוד מצב רשת %1$d.</string>
     <string name="WelcomeActivity_action_required">נדרשת פעולה!</string>

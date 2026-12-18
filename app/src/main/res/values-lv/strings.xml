@@ -674,9 +674,9 @@
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">Sveiciena attēls</string>
 <string name="recipient_preferences__muted_when_blocked">Aizslēgts, ja bloķēts</string>
-<string name="silence_restore_ambiguous_warning">Nav iespējams noteikt saistību ar rezerves kopijas abonementu. Turpināt, neveicot izmaiņas? Jūsu iepriekšējā identitāte vai drošās sarunas var būt nepieejamas.</string>
-<string name="silence_restore_association_confirmation">Vai vēlaties saistīt pašreizējo abonementu %1$d ar rezerves identitāti abonementam %2$d? Šai identitātei saglabātās sūtīšanas izvēles tiks dzēstas.</string>
-<string name="silence_restore_association_unchanged_confirmation">Vai vēlaties turpināt izmantot esošo saistību starp pašreizējo abonementu %1$d un rezerves identitāti %2$d? Saglabātās sūtīšanas izvēles paliks nemainīgas.</string>
+<string name="silence_restore_ambiguous_warning">SMSecure nevarēja noteikt, kā saskaņot rezerves kopijā esošās šifrēšanas identitātes ar jūsu pašreizējām SIM kartēm.\n\nJūs varat importēt rezerves kopiju, nemainot tajā saglabātās SIM kartes saistības, taču jūsu iepriekšējās šifrēšanas identitātes vai šifrētās sarunas var būt nepieejamas.\n\nVai vēlaties turpināt?</string>
+<string name="silence_restore_association_confirmation">Vai vēlaties izmantot šifrēšanas identitāti no dublējuma ar savu pašreizējo SIM karti? Tas palīdzēs atjaunot piekļuvi jūsu šifrētajām sarunām.\n\nSaglabātie SIM iestatījumi ziņojumu sūtīšanai ar šo identitāti tiks atiestatīti.</string>
+<string name="silence_restore_association_unchanged_confirmation">Vai vēlaties izmantot šifrēšanas identitāti no dublējuma ar savu pašreizējo SIM karti? Tas palīdzēs atjaunot piekļuvi jūsu šifrētajām sarunām.\n\nSaglabātie SIM kartes iestatījumi ziņojumu sūtīšanai paliks nemainīgi.</string>
 <string name="sms_delivery_interworking_error">Piegāde neizdevās: tīklu savienojums nav pieejams (0x45).</string>
 <string name="sms_delivery_network_error">Piegāde neizdevās: tīkla statusa kods %1$d.</string>
 <string name="WelcomeActivity_action_required">Nepieciešama darbība!</string>

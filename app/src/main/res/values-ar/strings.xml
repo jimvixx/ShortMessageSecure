@@ -713,9 +713,9 @@
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">صورة الترحيب</string>
 <string name="recipient_preferences__muted_when_blocked">يتم كتم الصوت عند الحظر</string>
-<string name="silence_restore_ambiguous_warning">يتعذر تحديد ارتباط اشتراك النسخ الاحتياطي. هل تريد المتابعة دون تغييره؟ قد لا تكون هويتك السابقة أو محادثاتك الآمنة متاحة.</string>
-<string name="silence_restore_association_confirmation">هل تريد ربط الاشتراك الحالي %1$d بالهوية الاحتياطية للاشتراك %2$d؟ سيتم مسح خيارات الإرسال المحفوظة لتلك الهوية.</string>
-<string name="silence_restore_association_unchanged_confirmation">هل تريد الاستمرار في استخدام الارتباط الحالي بين الاشتراك الحالي %1$d والهوية الاحتياطية %2$d؟ ستبقى خيارات الإرسال المحفوظة دون تغيير.</string>
+<string name="silence_restore_ambiguous_warning">تعذر على SMSecure تحديد كيفية مطابقة هويات التشفير الموجودة في النسخة الاحتياطية مع بطاقات SIM الحالية لديك.\n\nيمكنك استيراد النسخة الاحتياطية دون تغيير ارتباطات بطاقات SIM المحفوظة فيها، ولكن قد لا تكون هويات التشفير السابقة أو المحادثات المشفرة متاحة.\n\nهل تريد المتابعة؟</string>
+<string name="silence_restore_association_confirmation">هل تريد استخدام هوية التشفير الموجودة في النسخة الاحتياطية مع بطاقة SIM الحالية؟ هذا يساعد في استعادة الوصول إلى محادثاتك المشفرة.\n\nسيتم إعادة تعيين تفضيلات بطاقة SIM المحفوظة لإرسال الرسائل باستخدام هذه الهوية.</string>
+<string name="silence_restore_association_unchanged_confirmation">هل تريد استخدام هوية التشفير الموجودة في النسخة الاحتياطية مع بطاقة SIM الحالية؟ هذا يساعد في استعادة الوصول إلى محادثاتك المشفرة.\n\nستبقى تفضيلات بطاقة SIM المحفوظة لإرسال الرسائل دون تغيير.</string>
 <string name="sms_delivery_interworking_error">فشل التسليم: الاتصال بين الشبكات غير متاح (0x45).</string>
 <string name="sms_delivery_network_error">فشل التسليم: رمز حالة الشبكة %1$d.</string>
 <string name="WelcomeActivity_action_required">مطلوب اتخاذ إجراء!</string>

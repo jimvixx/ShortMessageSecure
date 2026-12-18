@@ -661,9 +661,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Velkomstbilde</string>
   <string name="recipient_preferences__muted_when_blocked">Dempet når blokkert</string>
-  <string name="silence_restore_ambiguous_warning">Det er ikke mulig å fastslå tilknytningen til sikkerhetskopieringsabonnementet. Vil du fortsette uten å endre dette? Din tidligere identitet eller sikre samtaler kan være utilgjengelige.</string>
-  <string name="silence_restore_association_confirmation">Vil du knytte det gjeldende abonnementet %1$d til sikkerhetskopi-identiteten for abonnementet %2$d? Lagrede sendingsvalg for den identiteten vil bli slettet.</string>
-  <string name="silence_restore_association_unchanged_confirmation">Vil du fortsette å bruke den eksisterende tilknytningen mellom gjeldende abonnement %1$d og reserveidentiteten %2$d? Lagrede sendingsvalg forblir uendret.</string>
+  <string name="silence_restore_ambiguous_warning">SMSecure kunne ikke fastslå hvordan krypteringsidentitetene i sikkerhetskopien skal tilordnes dine nåværende SIM-kort.\n\nDu kan importere sikkerhetskopien uten å endre de lagrede SIM-tilknytningene, men dine tidligere krypteringsidentiteter eller krypterte samtaler vil kanskje ikke være tilgjengelige.\n\nVil du fortsette?</string>
+  <string name="silence_restore_association_confirmation">Vil du bruke krypteringsidentiteten fra sikkerhetskopien med ditt nåværende SIM-kort? Dette hjelper deg med å gjenopprette tilgangen til dine krypterte samtaler.\n\nLagrede SIM-innstillinger for sending av meldinger med denne identiteten vil bli tilbakestilt.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Vil du bruke krypteringsidentiteten fra sikkerhetskopien med ditt nåværende SIM-kort? Dette hjelper deg med å gjenopprette tilgangen til dine krypterte samtaler.\n\nLagrede SIM-innstillinger for sending av meldinger forblir uendret.</string>
   <string name="sms_delivery_interworking_error">Levering mislyktes: samtrafikk mellom nettverk er utilgjengelig (0x45).</string>
   <string name="sms_delivery_network_error">Levering mislyktes: nettverksstatus %1$d.</string>
   <string name="WelcomeActivity_action_required">Handling kreves!</string>

@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.5.2
+
+### Fixed
+- Preserve cryptographic identities and sessions when importing Silence backups across SIM subscription changes.
+- Prevent unsafe restoration of pending jobs from Silence backups.
+- Reject truncated multipart SMS headers.
+- Recover from version tracking preference write failures.
+
+### Changed
+- Require explicit consent before collecting diagnostic reports.
+- Improve SIM diagnostics and encrypted backup validation.
+- Clarify SIM association confirmation during Silence backup import.
+- Update dependencies and localization tooling.
+
+### Known limitations
+
+This release addresses new Silence backup imports.
+Recovery of identities in previously affected installations
+is not included.
+
+Back up your current data before importing a backup. Do not overwrite
+your current message history with an older backup.
+
 ## v1.5.0
 
 ### Added

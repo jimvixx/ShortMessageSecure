@@ -661,9 +661,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Üdvözlő kép</string>
   <string name="recipient_preferences__muted_when_blocked">Blokkoláskor elnémítva</string>
-  <string name="silence_restore_ambiguous_warning">A biztonsági mentéshez tartozó előfizetés nem határozható meg. Folytatja a módosítás nélkül? Előfordulhat, hogy korábbi azonosítója vagy titkos beszélgetései nem lesznek elérhetők.</string>
-  <string name="silence_restore_association_confirmation">Összekapcsolja az aktuális előfizetést %1$d a %2$d előfizetés biztonsági mentési azonosítójával? Az adott azonosítóhoz mentett küldési beállítások törlődnek.</string>
-  <string name="silence_restore_association_unchanged_confirmation">Szeretné továbbra is használni a jelenlegi előfizetés %1$d és a tartalék azonosító %2$d közötti meglévő társítást? A mentett küldési beállítások változatlanok maradnak.</string>
+  <string name="silence_restore_ambiguous_warning">Az SMSecure nem tudta megállapítani, hogyan illessze össze a biztonsági másolatban szereplő titkosítási azonosítókat az Ön jelenlegi SIM-kártyáival.\n\nA biztonsági másolatot a mentett SIM-társítások megváltoztatása nélkül is importálhatja, de előfordulhat, hogy a korábbi titkosítási azonosítói vagy titkosított beszélgetései nem lesznek elérhetők.\n\nFolytatni szeretné?</string>
+  <string name="silence_restore_association_confirmation">Használja a biztonsági másolatból származó titkosítási azonosítót a jelenlegi SIM-kártyájával? Ez segít helyreállítani a titkosított beszélgetésekhez való hozzáférést.\n\nA SIM-kártyán elmentett beállítások, amelyek az üzenetek ezen azonosítóval történő elküldésére vonatkoznak, visszaállnak az alapértelmezett értékekre.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Használja a biztonsági másolatból származó titkosítási azonosítót a jelenlegi SIM-kártyájával? Ez segít helyreállítani a titkosított beszélgetésekhez való hozzáférést.\n\nAz üzenetküldéshez mentett SIM-beállítások változatlanok maradnak.</string>
   <string name="sms_delivery_interworking_error">Sikertelen kézbesítés: a hálózatok közötti kapcsolat nem érhető el (0x45).</string>
   <string name="sms_delivery_network_error">Sikertelen kézbesítés: hálózati állapotkód %1$d.</string>
   <string name="WelcomeActivity_action_required">Művelet szükséges!</string>

@@ -648,9 +648,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">欢迎图片</string>
     <string name="recipient_preferences__muted_when_blocked">被屏蔽时静音</string>
-    <string name="silence_restore_ambiguous_warning">无法确定备份订阅的关联关系。是否不作更改继续？您之前的身份信息或安全对话可能无法使用。</string>
-    <string name="silence_restore_association_confirmation">是否将当前订阅 %1$d 与订阅 %2$d 的备份身份关联？该身份已保存的发送选项将被清除。</string>
-    <string name="silence_restore_association_unchanged_confirmation">是否继续使用当前订阅 %1$d 与备份身份 %2$d 之间的现有关联？已保存的发送选项将保持不变。</string>
+    <string name="silence_restore_ambiguous_warning">SMSecure 无法确定如何将备份中的加密标识与您当前的 SIM 卡进行匹配。\n\n您可以不更改备份中保存的 SIM 卡关联信息直接导入备份，但您之前的加密标识或加密对话可能无法使用。\n\n您要继续吗？</string>
+    <string name="silence_restore_association_confirmation">是否使用备份中的加密身份与您当前的 SIM 卡？这有助于恢复对您加密对话的访问权限。\n\n已保存的、用于通过此身份发送消息的 SIM 卡偏好设置将被重置。</string>
+    <string name="silence_restore_association_unchanged_confirmation">是否使用备份中的加密凭据与您当前的 SIM 卡？这有助于恢复对加密对话的访问权限。\n\n已保存的用于发送消息的 SIM 卡偏好设置将保持不变。</string>
     <string name="sms_delivery_interworking_error">递送失败：网络互通不可用 (0x45)。</string>
     <string name="sms_delivery_network_error">递送失败：网络状态码 %1$d。</string>
     <string name="WelcomeActivity_action_required">请执行操作！</string>

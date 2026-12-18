@@ -648,9 +648,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">환영 이미지</string>
   <string name="recipient_preferences__muted_when_blocked">차단 시 음소거됨</string>
-  <string name="silence_restore_ambiguous_warning">백업 구독 연결을 확인할 수 없습니다. 변경하지 않고 계속하시겠습니까? 이전 신원 정보나 보안 대화가 사용 불가능할 수 있습니다.</string>
-  <string name="silence_restore_association_confirmation">현재 구독 %1$d을 구독 %2$d의 백업 ID와 연결하시겠습니까? 해당 ID에 저장된 발신 설정이 모두 삭제됩니다.</string>
-  <string name="silence_restore_association_unchanged_confirmation">현재 구독 %1$d과 백업 ID %2$d 간의 기존 연결을 계속 사용하시겠습니까? 저장된 전송 설정은 변경되지 않습니다.</string>
+  <string name="silence_restore_ambiguous_warning">SMSecure에서 백업에 포함된 암호화 식별자를 현재 SIM 카드와 어떻게 매칭해야 할지 확인할 수 없습니다.\n\n저장된 SIM 연결 정보를 변경하지 않고 백업을 가져올 수는 있지만, 이전의 암호화 식별자나 암호화된 대화 내역은 사용할 수 없을 수 있습니다.\n\n계속하시겠습니까?</string>
+  <string name="silence_restore_association_confirmation">현재 SIM 카드에 백업된 암호화 ID를 사용하시겠습니까? 이렇게 하면 암호화된 대화에 대한 접근 권한을 복원할 수 있습니다.\n\n이 ID로 메시지를 보내도록 저장된 SIM 설정은 초기화됩니다.</string>
+  <string name="silence_restore_association_unchanged_confirmation">백업에 포함된 암호화 ID를 현재 SIM 카드에 적용하시겠습니까? 이렇게 하면 암호화된 대화에 대한 접근 권한을 복원할 수 있습니다.\n\n메시지 전송을 위한 저장된 SIM 설정은 변경되지 않습니다.</string>
   <string name="sms_delivery_interworking_error">전달 실패: 네트워크 간 상호 연결을 사용할 수 없습니다 (0x45).</string>
   <string name="sms_delivery_network_error">전달 실패: 네트워크 상태 코드 %1$d.</string>
   <string name="WelcomeActivity_action_required">조치가 필요합니다!</string>

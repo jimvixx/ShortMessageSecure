@@ -661,9 +661,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Tervetulokuva</string>
   <string name="recipient_preferences__muted_when_blocked">Mykistetty, kun estetty</string>
-  <string name="silence_restore_ambiguous_warning">Varmuuskopiointitilauksen yhteyttä ei voida määrittää. Haluatko jatkaa muuttamatta sitä? Aikaisempi henkilöllisyytesi tai suojatut keskustelusi eivät ehkä ole käytettävissä.</string>
-  <string name="silence_restore_association_confirmation">Haluatko liittää nykyisen tilauksen %1$d tilauksen %2$d varmuuskopioituun tunnukseen? Kyseisen tunnuksen tallennetut lähetysasetukset poistetaan.</string>
-  <string name="silence_restore_association_unchanged_confirmation">Haluatko jatkaa nykyisen tilauksen %1$d ja varatun tunnisteen %2$d välisen nykyisen yhdistelmän käyttöä? Tallennetut lähetysasetukset pysyvät ennallaan.</string>
+  <string name="silence_restore_ambiguous_warning">SMSecure ei pystynyt määrittämään, miten varmuuskopion salausidentiteetit tulisi yhdistää nykyisiin SIM-kortteihisi.\n\nVoit tuoda varmuuskopion muuttamatta sen tallennettuja SIM-yhdistelmiä, mutta aiemmat salausidentiteettisi tai salatut keskustelusi eivät välttämättä ole käytettävissä.\n\nHaluatko jatkaa?</string>
+  <string name="silence_restore_association_confirmation">Haluatko käyttää varmuuskopiosta peräisin olevaa salausidentiteettiä nykyisen SIM-korttisi kanssa? Tämä auttaa palauttamaan pääsyn salattuihin keskusteluihisi.\n\nTällä identiteetillä viestien lähettämistä varten tallennetut SIM-asetukset nollataan.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Haluatko käyttää varmuuskopiosta peräisin olevaa salausidentiteettiä nykyisen SIM-korttisi kanssa? Tämä auttaa palauttamaan pääsyn salattuihin keskusteluihisi.\n\nTallennetut SIM-asetukset viestien lähettämistä varten pysyvät ennallaan.</string>
   <string name="sms_delivery_interworking_error">Toimitus epäonnistui: verkkojen välinen yhdysliikenne ei ole käytettävissä (0x45).</string>
   <string name="sms_delivery_network_error">Toimitus epäonnistui: verkon tilakoodi %1$d.</string>
   <string name="WelcomeActivity_action_required">Toimenpide vaaditaan!</string>
