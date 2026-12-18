@@ -1,0 +1,5 @@
+* Fix identity and session recovery when importing encrypted Silence backups.
+* Improve encrypted backup validation and SIM diagnostics.
+* Require explicit consent before collecting diagnostic logs.
+* Fix multipart SMS handling.
+* Update dependencies and translations.

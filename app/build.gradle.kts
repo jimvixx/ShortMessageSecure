@@ -123,8 +123,8 @@ android {
 
     defaultConfig {
         applicationId = "org.jimvixx.smsecure"
-        versionCode = 10500
-        versionName = "1.5.0"
+        versionCode = 10502
+        versionName = "1.5.2"
         buildConfigField("String", "SOURCE_COMMIT", "\"$sourceCommit\"")
 
         buildConfigField(
