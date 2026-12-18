@@ -648,9 +648,9 @@
 <!--WelcomeActivity-->
 <string name="cd_welcome_image">Gambar selamat datang</string>
 <string name="recipient_preferences__muted_when_blocked">Dimatikan saat diblokir</string>
-<string name="silence_restore_ambiguous_warning">Hubungan langganan cadangan tidak dapat ditentukan. Lanjutkan tanpa mengubahnya? Identitas Anda sebelumnya atau percakapan aman mungkin tidak tersedia.</string>
-<string name="silence_restore_association_confirmation">Apakah Anda ingin mengaitkan langganan saat ini %1$d dengan identitas cadangan untuk langganan %2$d? Pilihan pengiriman yang telah disimpan untuk identitas tersebut akan dihapus.</string>
-<string name="silence_restore_association_unchanged_confirmation">Apakah Anda ingin melanjutkan menggunakan hubungan yang ada antara langganan saat ini %1$d dan identitas cadangan %2$d? Pilihan pengiriman yang telah disimpan akan tetap tidak berubah.</string>
+<string name="silence_restore_ambiguous_warning">SMSecure tidak dapat menentukan cara mencocokkan identitas enkripsi dalam cadangan dengan kartu SIM Anda saat ini.\n\nAnda dapat mengimpor cadangan tanpa mengubah asosiasi SIM yang tersimpan, tetapi identitas enkripsi atau percakapan terenkripsi Anda sebelumnya mungkin tidak tersedia.\n\nApakah Anda ingin melanjutkan?</string>
+<string name="silence_restore_association_confirmation">Apakah Anda ingin menggunakan identitas enkripsi dari cadangan dengan kartu SIM Anda saat ini? Hal ini membantu memulihkan akses ke percakapan terenkripsi Anda.\n\nPreferensi SIM yang tersimpan untuk mengirim pesan dengan identitas ini akan disetel ulang.</string>
+<string name="silence_restore_association_unchanged_confirmation">Apakah Anda ingin menggunakan identitas enkripsi dari cadangan dengan kartu SIM Anda saat ini? Hal ini membantu memulihkan akses ke percakapan terenkripsi Anda.\n\nPreferensi SIM yang tersimpan untuk pengiriman pesan akan tetap tidak berubah.</string>
 <string name="sms_delivery_interworking_error">Pengiriman gagal: interkoneksi jaringan tidak tersedia (0x45).</string>
 <string name="sms_delivery_network_error">Pengiriman gagal: kode status jaringan %1$d.</string>
 <string name="WelcomeActivity_action_required">Tindakan diperlukan!</string>

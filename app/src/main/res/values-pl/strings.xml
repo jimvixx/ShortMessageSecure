@@ -687,9 +687,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Obraz powitalny</string>
   <string name="recipient_preferences__muted_when_blocked">Wyciszone po zablokowaniu</string>
-  <string name="silence_restore_ambiguous_warning">Nie można ustalić powiązania subskrypcji z kopią zapasową. Czy chcesz kontynuować bez wprowadzania zmian? Twoja poprzednia tożsamość lub bezpieczne rozmowy mogą być niedostępne.</string>
-  <string name="silence_restore_association_confirmation">Czy chcesz powiązać bieżącą subskrypcję %1$d z tożsamością zapasową dla subskrypcji %2$d? Zapisane opcje wysyłania dla tej tożsamości zostaną wyczyszczone.</string>
-  <string name="silence_restore_association_unchanged_confirmation">Czy chcesz nadal korzystać z istniejącego powiązania między bieżącą subskrypcją %1$d a tożsamością zapasową %2$d? Zapisane opcje wysyłania pozostaną niezmienione.</string>
+  <string name="silence_restore_ambiguous_warning">Aplikacja SMSecure nie mogła ustalić, jak dopasować identyfikatory szyfrowania z kopii zapasowej do aktualnych kart SIM.\n\nMożesz zaimportować kopię zapasową bez zmiany zapisanych powiązań z kartami SIM, ale poprzednie identyfikatory szyfrowania lub zaszyfrowane rozmowy mogą być niedostępne.\n\nCzy chcesz kontynuować?</string>
+  <string name="silence_restore_association_confirmation">Czy chcesz użyć tożsamości szyfrującej z kopii zapasowej przy użyciu obecnej karty SIM? Pomoże to przywrócić dostęp do zaszyfrowanych rozmów.\n\nZapisane w karcie SIM ustawienia dotyczące wysyłania wiadomości przy użyciu tej tożsamości zostaną zresetowane.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Czy chcesz użyć tożsamości szyfrowania z kopii zapasowej dla obecnej karty SIM? Pomoże to przywrócić dostęp do zaszyfrowanych rozmów.\n\nZapisane ustawienia karty SIM dotyczące wysyłania wiadomości pozostaną niezmienione.</string>
   <string name="sms_delivery_interworking_error">Dostarczenie nie powiodło się: współpraca między sieciami niedostępna (0x45).</string>
   <string name="sms_delivery_network_error">Dostarczenie nie powiodło się: kod stanu sieci %1$d.</string>
   <string name="WelcomeActivity_action_required">Wymagane działanie!</string>

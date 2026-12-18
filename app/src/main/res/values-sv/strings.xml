@@ -661,9 +661,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Välkomstbild</string>
   <string name="recipient_preferences__muted_when_blocked">Tystad när blockerad</string>
-  <string name="silence_restore_ambiguous_warning">Det går inte att fastställa kopplingen till säkerhetskopieringsabonnemanget. Vill du fortsätta utan att ändra det? Din tidigare identitet eller dina säkra konversationer kanske inte är tillgängliga.</string>
-  <string name="silence_restore_association_confirmation">Vill du koppla den aktuella prenumerationen %1$d till säkerhetskopian för prenumerationen %2$d? Spara inställningar för den identiteten kommer att raderas.</string>
-  <string name="silence_restore_association_unchanged_confirmation">Vill du fortsätta använda den befintliga kopplingen mellan det aktuella abonnemanget %1$d och reservidentiteten %2$d? Sparade sändningsval förblir oförändrade.</string>
+  <string name="silence_restore_ambiguous_warning">SMSecure kunde inte avgöra hur krypteringsidentiteterna i säkerhetskopian ska matchas med dina nuvarande SIM-kort.\n\nDu kan importera säkerhetskopian utan att ändra de sparade SIM-kopplingarna, men dina tidigare krypteringsidentiteter eller krypterade konversationer kanske inte är tillgängliga.\n\nVill du fortsätta?</string>
+  <string name="silence_restore_association_confirmation">Vill du använda krypteringsidentiteten från säkerhetskopian med ditt nuvarande SIM-kort? Detta hjälper dig att återställa åtkomsten till dina krypterade konversationer.\n\nSpara SIM-inställningar för att skicka meddelanden med denna identitet kommer att återställas.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Vill du använda krypteringsidentiteten från säkerhetskopian med ditt nuvarande SIM-kort? Detta hjälper dig att återställa åtkomsten till dina krypterade konversationer.\n\nDe sparade SIM-inställningarna för att skicka meddelanden förblir oförändrade.</string>
   <string name="sms_delivery_interworking_error">Leveransen misslyckades: samtrafik mellan nätverk är inte tillgänglig (0x45).</string>
   <string name="sms_delivery_network_error">Leveransen misslyckades: nätverksstatus %1$d.</string>
   <string name="WelcomeActivity_action_required">Åtgärd krävs!</string>

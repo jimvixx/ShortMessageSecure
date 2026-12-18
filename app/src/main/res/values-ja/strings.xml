@@ -648,9 +648,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">ウェルカム画像</string>
   <string name="recipient_preferences__muted_when_blocked">ブロックされるとミュートされます</string>
-  <string name="silence_restore_ambiguous_warning">バックアップとサブスクリプションの関連付けを特定できません。変更せずに続行しますか？ 以前のIDやセキュアな会話が利用できなくなる可能性があります。</string>
-  <string name="silence_restore_association_confirmation">現在のサブスクリプション %1$d を、サブスクリプション %2$d のバックアップ ID と関連付けますか？その ID に保存されている送信設定は消去されます。</string>
-  <string name="silence_restore_association_unchanged_confirmation">現在のサブスクリプション %1$d とバックアップ ID %2$d 間の既存の関連付けを引き続き使用しますか？保存済みの送信設定は変更されません。</string>
+  <string name="silence_restore_ambiguous_warning">SMSecure は、バックアップ内の暗号化 ID を現在の SIM カードとどのように照合すべきか判断できませんでした。\n\n保存されている SIM カードの関連付けを変更せずにバックアップをインポートすることは可能ですが、以前の暗号化 ID や暗号化された会話が利用できなくなる可能性があります。\n\n続行しますか？</string>
+  <string name="silence_restore_association_confirmation">現在のSIMカードで、バックアップから暗号化IDを使用しますか？これにより、暗号化された会話へのアクセスが復元されます。\n\nこのIDを使用してメッセージを送信するためのSIM設定はリセットされます。</string>
+  <string name="silence_restore_association_unchanged_confirmation">バックアップに含まれる暗号化IDを、現在のSIMカードで使用しますか？これにより、暗号化された会話へのアクセスが復元されます。\n\nメッセージ送信に関するSIMの設定は変更されません。</string>
   <string name="sms_delivery_interworking_error">配信失敗：ネットワーク間の相互接続が利用できません (0x45)。</string>
   <string name="sms_delivery_network_error">配信失敗：ネットワークステータス %1$d。</string>
   <string name="WelcomeActivity_action_required">操作が必要です！</string>

@@ -674,9 +674,9 @@
     <!--WelcomeActivity-->
     <string name="cd_welcome_image">Immagine di benvenuto</string>
     <string name="recipient_preferences__muted_when_blocked">Silenzioso quando bloccato</string>
-    <string name="silence_restore_ambiguous_warning">Non è possibile determinare l’associazione dell’abbonamento di backup. Vuoi continuare senza modificarlo? La tua identità precedente o le tue conversazioni protette potrebbero non essere disponibili.</string>
-    <string name="silence_restore_association_confirmation">Associare l’abbonamento corrente %1$d all’identità di backup per l’abbonamento %2$d? Le opzioni di invio salvate per quell’identità verranno cancellate.</string>
-    <string name="silence_restore_association_unchanged_confirmation">Vuoi continuare a utilizzare l’associazione esistente tra l’abbonamento corrente %1$d e l’identità di backup %2$d? Le opzioni di invio salvate rimarranno invariate.</string>
+    <string name="silence_restore_ambiguous_warning">SMSecure non è riuscito a determinare come abbinare le identità di crittografia presenti nel backup alle tue schede SIM attuali.\n\nPuoi importare il backup senza modificare le associazioni SIM salvate, ma le tue precedenti identità di crittografia o conversazioni crittografate potrebbero non essere disponibili.\n\nVuoi continuare?</string>
+    <string name="silence_restore_association_confirmation">Vuoi utilizzare l’identità di crittografia presente nel backup con la tua attuale scheda SIM? Ciò consente di ripristinare l’accesso alle tue conversazioni crittografate.\n\nLe preferenze della SIM salvate per l’invio di messaggi con questa identità verranno reimpostate.</string>
+    <string name="silence_restore_association_unchanged_confirmation">Vuoi utilizzare l’identità di crittografia del backup con la tua SIM attuale? Questo ti consentirà di ripristinare l’accesso alle tue conversazioni crittografate.\n\nLe preferenze della SIM salvate per l’invio dei messaggi rimarranno invariate.</string>
     <string name="sms_delivery_interworking_error">Consegna non riuscita: interconnessione tra reti non disponibile (0x45).</string>
     <string name="sms_delivery_network_error">Consegna non riuscita: codice di rete %1$d.</string>
     <string name="WelcomeActivity_action_required">Azione richiesta!</string>

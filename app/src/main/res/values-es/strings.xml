@@ -674,9 +674,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Imagen de bienvenida</string>
   <string name="recipient_preferences__muted_when_blocked">Silenciado cuando está bloqueado</string>
-  <string name="silence_restore_ambiguous_warning">No se puede determinar la asociación de la suscripción de copia de seguridad. ¿Quieres continuar sin cambiarla? Es posible que tu identidad anterior o tus conversaciones seguras no estén disponibles.</string>
-  <string name="silence_restore_association_confirmation">¿Desea asociar la suscripción actual %1$d con la identidad de copia de seguridad de la suscripción %2$d? Se borrarán las opciones de envío guardadas para esa identidad.</string>
-  <string name="silence_restore_association_unchanged_confirmation">¿Desea seguir utilizando la asociación existente entre la suscripción actual %1$d y la identidad de respaldo %2$d? Las opciones de envío guardadas permanecerán sin cambios.</string>
+  <string name="silence_restore_ambiguous_warning">SMSecure no ha podido determinar cómo hacer coincidir las identidades de cifrado de la copia de seguridad con tus tarjetas SIM actuales.\n\nPuedes importar la copia de seguridad sin cambiar las asociaciones de SIM guardadas, pero es posible que tus identidades de cifrado anteriores o tus conversaciones cifradas no estén disponibles.\n\n¿Deseas continuar?</string>
+  <string name="silence_restore_association_confirmation">¿Quieres utilizar la identidad de cifrado de la copia de seguridad con tu tarjeta SIM actual? Esto te ayudará a recuperar el acceso a tus conversaciones cifradas.\n\nSe restablecerán las preferencias guardadas en la SIM para enviar mensajes con esta identidad.</string>
+  <string name="silence_restore_association_unchanged_confirmation">¿Quieres utilizar la identidad de cifrado de la copia de seguridad con tu tarjeta SIM actual? Esto te ayudará a recuperar el acceso a tus conversaciones cifradas.\n\nLas preferencias de la SIM guardadas para el envío de mensajes no se modificarán.</string>
   <string name="sms_delivery_interworking_error">Error de entrega: interconexión de redes no disponible (0x45).</string>
   <string name="sms_delivery_network_error">Error de entrega: código de red %1$d.</string>
   <string name="WelcomeActivity_action_required">¡Se requiere una acción!</string>

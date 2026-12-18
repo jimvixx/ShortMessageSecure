@@ -687,9 +687,9 @@
   <!--WelcomeActivity-->
   <string name="cd_welcome_image">Sliko dobrodošlice</string>
   <string name="recipient_preferences__muted_when_blocked">Zadušeno ob blokiranju</string>
-  <string name="silence_restore_ambiguous_warning">Povezave z varnostno kopijo naročnine ni mogoče določiti. Želite nadaljevati brez sprememb? Vaša prejšnja identiteta ali varni pogovori morda ne bodo na voljo.</string>
-  <string name="silence_restore_association_confirmation">Ali želite povezati trenutno naročnino %1$d z rezervno identiteto za naročnino %2$d? Shranjene nastavitve pošiljanja za to identiteto bodo izbrisane.</string>
-  <string name="silence_restore_association_unchanged_confirmation">Ali želite nadaljevati z obstoječo povezavo med trenutnim naročniškim računom %1$d in rezervno identiteto %2$d? Shranjene nastavitve pošiljanja ostanejo nespremenjene.</string>
+  <string name="silence_restore_ambiguous_warning">SMSecure ni mogel ugotoviti, kako uskladiti šifrirne identitete v varnostni kopiji z vašimi trenutnimi SIM-karticami.\n\nVarnostno kopijo lahko uvozite brez spreminjanja shranjenih povezav s SIM-karticami, vendar vaše prejšnje šifrirne identitete ali šifrirani pogovori morda ne bodo na voljo.\n\nŽelite nadaljevati?</string>
+  <string name="silence_restore_association_confirmation">Ali želite uporabiti identiteto za šifriranje iz varnostne kopije s trenutno SIM-kartico? To vam bo pomagalo ponovno vzpostaviti dostop do vaših šifriranih pogovorov.\n\nShranjene nastavitve SIM-kartice za pošiljanje sporočil s to identiteto bodo ponastavljene.</string>
+  <string name="silence_restore_association_unchanged_confirmation">Ali želite uporabiti identiteto za šifriranje iz varnostne kopije s svojo trenutno SIM-kartico? To vam bo pomagalo ponovno vzpostaviti dostop do vaših šifriranih pogovorov.\n\nShranjene nastavitve SIM-kartice za pošiljanje sporočil bodo ostale nespremenjene.</string>
   <string name="sms_delivery_interworking_error">Dostava ni uspela: povezovanje omrežij ni na voljo (0x45).</string>
   <string name="sms_delivery_network_error">Dostava ni uspela: koda stanja omrežja %1$d.</string>
   <string name="WelcomeActivity_action_required">Potrebno je ukrepati!</string>
