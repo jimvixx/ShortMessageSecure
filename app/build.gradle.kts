@@ -144,7 +144,7 @@ android {
         )
 
         targetSdk = 36
-        minSdk = 24
+        minSdk = 26
 
         vectorDrawables.useSupportLibrary = true
 
