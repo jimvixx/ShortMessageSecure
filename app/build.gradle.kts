@@ -249,7 +249,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.cardview:cardview:1.0.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.2")
-    implementation("androidx.core:core:1.19.1")
+    implementation("androidx.core:core:1.20.0")
     implementation("androidx.fragment:fragment:1.9.1")
     implementation("androidx.gridlayout:gridlayout:1.1.0")
     implementation("androidx.legacy:legacy-support-v13:1.0.0")
@@ -263,8 +263,8 @@ dependencies {
     implementation("com.davemorrissey.labs:subsampling-scale-image-view:3.10.0")
 
     implementation("com.fasterxml.jackson.core:jackson-annotations:2.23")
-    implementation("com.fasterxml.jackson.core:jackson-core:2.23.0")
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.0")
+    implementation("com.fasterxml.jackson.core:jackson-core:2.23.1")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
 
     implementation("com.github.bumptech.glide:glide:5.0.10")
     implementation("com.github.chrisbanes.photoview:library:1.2.4")
