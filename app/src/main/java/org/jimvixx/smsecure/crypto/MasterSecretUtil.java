@@ -35,10 +35,10 @@ import org.whispersystems.libsignal.ecc.ECPublicKey;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
-import java.util.Arrays;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
@@ -366,7 +366,7 @@ public class MasterSecretUtil {
 
     byte[] localMac = hmac.doFinal(encryptedData);
 
-    if (Arrays.equals(givenMac, localMac)) return encryptedData;
+    if (MessageDigest.isEqual(localMac, givenMac)) return encryptedData;
     else throw new InvalidPassphraseException("MAC Error");
   }
 

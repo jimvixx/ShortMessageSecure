@@ -26,6 +26,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 
@@ -117,7 +118,7 @@ public class DecryptingPartInputStream extends FileInputStream {
       byte[] theirMac = new byte[mac.getMacLength()];
       readFully(theirMac);
 
-      if (!Arrays.equals(ourMac, theirMac))
+      if (!MessageDigest.isEqual(ourMac, theirMac))
         throw new IOException("MAC doesn't match! Potential tampering?");
 
       done = true;

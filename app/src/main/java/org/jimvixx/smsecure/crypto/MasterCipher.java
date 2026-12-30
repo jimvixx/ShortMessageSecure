@@ -31,8 +31,8 @@ import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Arrays;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -125,7 +125,7 @@ public class MasterCipher {
     byte[] ourMac = getMacFor(content);
     Log.w("MasterCipher", "Our Mac: " + Hex.toString(ourMac));
     Log.w("MasterCipher", "Thr Mac: " + Hex.toString(theirMac));
-    return Arrays.equals(ourMac, theirMac);
+    return MessageDigest.isEqual(ourMac, theirMac);
   }
 
   public byte[] getMacFor(String content) {
@@ -165,7 +165,7 @@ public class MasterCipher {
 
     byte[] localMac = hmac.doFinal(encrypted);
 
-    if (!Arrays.equals(remoteMac, localMac))
+    if (!MessageDigest.isEqual(localMac, remoteMac))
       throw new InvalidMessageException("MAC doesen't match.");
 
     return encrypted;

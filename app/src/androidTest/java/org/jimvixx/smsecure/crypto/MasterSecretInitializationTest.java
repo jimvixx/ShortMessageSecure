@@ -85,6 +85,19 @@ public class MasterSecretInitializationTest {
   }
 
   @Test
+  public void wrongPasswordFailsMacVerification() throws Exception {
+    assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
+    assertNotNull(MasterSecretUtil.getMasterSecret(context, "correct password"));
+
+    try {
+      MasterSecretUtil.getMasterSecret(context, "incorrect password");
+      fail("Expected InvalidPassphraseException");
+    } catch (InvalidPassphraseException expected) {
+      assertEquals("MAC Error", expected.getMessage());
+    }
+  }
+
+  @Test
   public void missingInitializedFlagDoesNotPermitReplacement() {
     assertNotNull(MasterSecretUtil.generateMasterSecret(context, "unencrypted"));
     assertTrue(preferences.edit().remove("passphrase_initialized").commit());
