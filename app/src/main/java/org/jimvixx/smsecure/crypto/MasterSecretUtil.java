@@ -255,7 +255,12 @@ public class MasterSecretUtil {
     String encodedValue = settings.getString(key, "");
 
     if (TextUtils.isEmpty(encodedValue)) return null;
-    else return Base64.decode(encodedValue);
+
+    try {
+      return Base64.decode(encodedValue);
+    } catch (IllegalArgumentException e) {
+      throw new IOException("Invalid Base64 for " + key, e);
+    }
   }
 
   private static int retrieve(Context context, String key, int defaultValue) throws IOException {
@@ -357,6 +362,10 @@ public class MasterSecretUtil {
 
   private static byte[] verifyMac(byte[] macSalt, int iterations, byte[] encryptedAndMacdData, String passphrase) throws InvalidPassphraseException, GeneralSecurityException, IOException {
     Mac hmac = getMacForPassphrase(passphrase, macSalt, iterations);
+
+    if (encryptedAndMacdData.length < hmac.getMacLength()) {
+      throw new InvalidPassphraseException("Invalid MAC data length");
+    }
 
     byte[] encryptedData = new byte[encryptedAndMacdData.length - hmac.getMacLength()];
     System.arraycopy(encryptedAndMacdData, 0, encryptedData, 0, encryptedData.length);

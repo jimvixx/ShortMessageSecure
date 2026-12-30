@@ -24,10 +24,13 @@ import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import org.jimvixx.smsecure.util.Base64;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import java.io.IOException;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -35,6 +38,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import javax.crypto.Mac;
 
 @RunWith(AndroidJUnit4.class)
 public class MasterSecretInitializationTest {
@@ -86,14 +90,83 @@ public class MasterSecretInitializationTest {
 
   @Test
   public void wrongPasswordFailsMacVerification() throws Exception {
-    assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
-    assertNotNull(MasterSecretUtil.getMasterSecret(context, "correct password"));
+    MasterSecret original = MasterSecretUtil.generateMasterSecret(context, "correct password");
+    assertNotNull(original);
+    MasterSecret recovered = MasterSecretUtil.getMasterSecret(context, "correct password");
+    assertArrayEquals(original.getEncryptionKey().getEncoded(), recovered.getEncryptionKey().getEncoded());
+    assertArrayEquals(original.getMacKey().getEncoded(), recovered.getMacKey().getEncoded());
 
     try {
       MasterSecretUtil.getMasterSecret(context, "incorrect password");
       fail("Expected InvalidPassphraseException");
     } catch (InvalidPassphraseException expected) {
       assertEquals("MAC Error", expected.getMessage());
+    }
+  }
+
+  @Test
+  public void emptyEncryptedMasterSecretIsReportedMissing() throws Exception {
+    assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
+    assertMasterSecretRejected("", "Missing master_secret");
+  }
+
+  @Test
+  public void invalidBase64IsReportedAsInvalidPassphrase() throws Exception {
+    assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
+
+    for (String encoded : new String[] {" ", "!!!!"}) {
+      assertTrue(preferences.edit().putString("master_secret", encoded).commit());
+
+      try {
+        MasterSecretUtil.getMasterSecret(context, "correct password");
+        fail("Expected InvalidPassphraseException for malformed Base64");
+      } catch (InvalidPassphraseException expected) {
+        assertTrue(expected.getCause() instanceof IOException);
+        if (encoded.equals(" ")) {
+          assertTrue(expected.getCause().getCause() instanceof IllegalArgumentException);
+        }
+      }
+    }
+  }
+
+  @Test
+  public void oneByteEncryptedMasterSecretFailsLengthValidation() throws Exception {
+    assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
+    assertMasterSecretRejected(Base64.encodeBytes(new byte[1]), "Invalid MAC data length");
+  }
+
+  @Test
+  public void encryptedMasterSecretOneByteShortOfMacFailsLengthValidation() throws Exception {
+    assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
+    int macLength = Mac.getInstance("HmacSHA1").getMacLength();
+    assertMasterSecretRejected(Base64.encodeBytes(new byte[macLength - 1]), "Invalid MAC data length");
+  }
+
+  @Test
+  public void macWithoutCiphertextFailsAuthentication() throws Exception {
+    assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
+    byte[] stored = Base64.decode(preferences.getString("master_secret", ""));
+    int macLength = Mac.getInstance("HmacSHA1").getMacLength();
+    byte[] mac = Arrays.copyOfRange(stored, stored.length - macLength, stored.length);
+    assertMasterSecretRejected(Base64.encodeBytes(mac), "MAC Error");
+  }
+
+  @Test
+  public void corruptedMacFailsAuthentication() throws Exception {
+    assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
+    byte[] stored = Base64.decode(preferences.getString("master_secret", ""));
+    stored[stored.length - 1] ^= 1;
+    assertMasterSecretRejected(Base64.encodeBytes(stored), "MAC Error");
+  }
+
+  private void assertMasterSecretRejected(String encoded, String expectedMessage) throws Exception {
+    assertTrue(preferences.edit().putString("master_secret", encoded).commit());
+
+    try {
+      MasterSecretUtil.getMasterSecret(context, "correct password");
+      fail("Expected InvalidPassphraseException");
+    } catch (InvalidPassphraseException expected) {
+      assertEquals(expectedMessage, expected.getMessage());
     }
   }
 
