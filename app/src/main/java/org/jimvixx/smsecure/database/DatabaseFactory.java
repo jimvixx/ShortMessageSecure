@@ -384,8 +384,6 @@ public class DatabaseFactory {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-      db.beginTransaction();
-
       if (oldVersion < INTRODUCED_IDENTITIES_VERSION) {
         db.execSQL("CREATE TABLE identities (_id INTEGER PRIMARY KEY, identity_key TEXT UNIQUE, name TEXT UNIQUE, mac TEXT);");
       }
@@ -718,9 +716,6 @@ public class DatabaseFactory {
 //      dropIndexIfExists(db, "pending_push_index");
 //      dropTableIfExists(db, "part");
 //      }
-
-      db.setTransactionSuccessful();
-      db.endTransaction();
     }
 
     private void executeStatements(SQLiteDatabase db, String[] statements) {
