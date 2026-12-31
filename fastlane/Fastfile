@@ -385,6 +385,7 @@ platform :android do
     gradle(task: "assembleDebug")
     gradle(task: "testDebugUnitTest")
     gradle(task: "lintDebug")
+    gradle(task: ":org.whispersystems.libsignal.tests:test")
   end
 
   desc "Build and verify signed release APK; dry-run by default, publish only when explicitly enabled"
