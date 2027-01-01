@@ -19,6 +19,7 @@ import java.nio.file.Files;
 import java.util.Arrays;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -91,6 +92,16 @@ public class MasterCipherTest extends BaseUnitTest {
   @Test
   public void decryptsLegacyEnvelope() throws Exception {
     assertArrayEquals(LEGACY_PLAINTEXT, masterCipher.decryptBytes(Hex.fromStringCondensed(LEGACY_ENVELOPE)));
+  }
+
+  @Test
+  public void readsLegacyTextEnvelopeAndMapsMalformedBase64() throws Exception {
+    String stored = "AAECAwQFBgcICQoLDA0OD6Ed8Nq139/7lSZhy8MFq8lJbGLwI86ttmdth/JPH7IRcXvBUJGh7fkkVX0lc1S5fyjwlBg=";
+    assertEquals("legacy ciphertext", masterCipher.decryptBody(" \t" + stored.substring(0, 4)
+            + "\r\n" + stored.substring(4)));
+    InvalidMessageException invalid = assertThrows(InvalidMessageException.class,
+            () -> masterCipher.decryptBody(stored + "A"));
+    assertTrue(invalid.getCause() instanceof IOException);
   }
 
   @Test

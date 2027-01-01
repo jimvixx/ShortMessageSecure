@@ -120,6 +120,16 @@ public class JsonUtilsTest {
   }
 
   @Test
+  public void identityDocumentAcceptsAsciiWhitespaceAndRejectsInvalidBase64() throws Exception {
+    String spacedKey = " \\t" + KEY.substring(0, 4) + "\\r\\n" + KEY.substring(4);
+    IdentityKeyMismatchList decoded = JsonUtils.fromJson(LEGACY.replace(KEY, spacedKey),
+            IdentityKeyMismatchList.class);
+    assertThat(decoded.getList().get(0).getIdentityKey().serialize()).isEqualTo(identityKeyBytes());
+    assertThatThrownBy(() -> JsonUtils.fromJson(LEGACY.replace(KEY, KEY + "!"),
+            IdentityKeyMismatchList.class)).isInstanceOf(IOException.class);
+  }
+
+  @Test
   public void jackson2231MultiEntryGoldenPreservesOrder() throws Exception {
     // Captured from the pre-change HEAD document classes and Jackson 2.23.1.
     String second = "{\"r\":8,\"k\":\"" + KEY + "\"}";

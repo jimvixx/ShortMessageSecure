@@ -93,6 +93,9 @@ public class ReceiveKeyDialog extends AlertDialog {
               context.getString(android.R.string.cancel),
               new CancelListener());
 
+    } catch (IOException e) {
+      setMessage(context.getString(R.string.SmsMessageRecord_received_corrupted_key_exchange_message));
+      setButton(BUTTON_NEGATIVE, context.getString(android.R.string.ok), new CancelListener());
     } catch (InvalidKeyException | InvalidVersionException | InvalidMessageException |
              LegacyMessageException e) {
       throw new AssertionError(e);
@@ -118,17 +121,14 @@ public class ReceiveKeyDialog extends AlertDialog {
   }
 
   private static IdentityKey getIdentityKey(@NonNull IncomingKeyExchangeMessage message)
-          throws InvalidKeyException, InvalidVersionException, InvalidMessageException, LegacyMessageException {
-    try {
-      if (message.isIdentityUpdate()) {
-        return new IdentityKey(Base64.decodeWithoutPadding(message.getMessageBody()), 0);
-      } else if (message.isPreKeyBundle()) {
-        return new PreKeySignalMessage(Base64.decodeWithoutPadding(message.getMessageBody())).getIdentityKey();
-      } else {
-        return new KeyExchangeMessage(Base64.decodeWithoutPadding(message.getMessageBody())).getIdentityKey();
-      }
-    } catch (IOException e) {
-      throw new AssertionError(e);
+          throws IOException, InvalidKeyException, InvalidVersionException, InvalidMessageException, LegacyMessageException {
+    byte[] decoded = Base64.decodeWithoutPadding(message.getMessageBody());
+    if (message.isIdentityUpdate()) {
+      return new IdentityKey(decoded, 0);
+    } else if (message.isPreKeyBundle()) {
+      return new PreKeySignalMessage(decoded).getIdentityKey();
+    } else {
+      return new KeyExchangeMessage(decoded).getIdentityKey();
     }
   }
 

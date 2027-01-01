@@ -256,11 +256,7 @@ public class MasterSecretUtil {
 
     if (TextUtils.isEmpty(encodedValue)) return null;
 
-    try {
-      return Base64.decode(encodedValue);
-    } catch (IllegalArgumentException e) {
-      throw new IOException("Invalid Base64 for " + key, e);
-    }
+    return Base64.decode(encodedValue);
   }
 
   private static int retrieve(Context context, String key, int defaultValue) throws IOException {

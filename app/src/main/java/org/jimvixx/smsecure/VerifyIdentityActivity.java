@@ -632,15 +632,14 @@ public class VerifyIdentityActivity extends BaseIdentityActivity {
   }
 
   private ParseResult parseHexOrBase64Identity(@NonNull String rawInput) {
-    String s = stripWhitespace(rawInput);
-    s = s.replace(":", "").replace("-", "");
+    String normalized = stripWhitespace(rawInput).replace(":", "").replace("-", "");
 
-    if (looksLikeHex(s)) {
-      if ((s.length() & 1) != 0) {
+    if (looksLikeHex(normalized)) {
+      if ((normalized.length() & 1) != 0) {
         return new ParseResult(false, null, R.string.IdentityActivity__invalid_hex_length, DetectedFormat.HEX);
       }
       try {
-        byte[] bytes = Hex.fromStringCondensed(s);
+        byte[] bytes = Hex.fromStringCondensed(normalized);
         return validateIdentityBytes(bytes, DetectedFormat.HEX);
       } catch (IOException | RuntimeException e) {
         return new ParseResult(false, null, R.string.IdentityActivity__invalid_hex, DetectedFormat.HEX);
@@ -648,11 +647,7 @@ public class VerifyIdentityActivity extends BaseIdentityActivity {
     }
 
     try {
-      String b64 = s.replace('-', '+').replace('_', '/');
-      int mod = b64.length() % 4;
-      if (mod != 0) b64 = b64 + "====".substring(mod);
-
-      byte[] bytes = Base64.decode(b64);
+      byte[] bytes = Base64.decode(normalized.replace('_', '/'));
       return validateIdentityBytes(bytes, DetectedFormat.BASE64);
     } catch (Exception e) {
       return new ParseResult(false, null, R.string.IdentityActivity__invalid_base64, DetectedFormat.BASE64);

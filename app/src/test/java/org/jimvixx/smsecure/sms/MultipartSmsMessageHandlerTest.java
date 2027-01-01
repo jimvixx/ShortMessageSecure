@@ -23,6 +23,9 @@ import org.jimvixx.smsecure.util.Base64;
 import org.junit.Test;
 import org.mockito.MockedStatic;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.mockStatic;
 
@@ -72,8 +75,8 @@ public class MultipartSmsMessageHandlerTest {
   }
 
   @Test public void validSinglePartWireTypesArePreserved() {
-    byte[] content = {0x10, 0x01, 0x42};
-    String payload = Base64.encodeBytesWithoutPadding(content);
+    String payload = "EAFC";
+    String[] wires = {"8rE1EAFC", "8tjwEAFC", "Xo1aEAFC", "eYH0EAFC"};
     String[] prefixes = {WirePrefix.calculateEncryptedMesagePrefix(payload),
             WirePrefix.calculatePreKeyBundlePrefix(payload),
             WirePrefix.calculateEndSessionPrefix(payload),
@@ -82,12 +85,39 @@ public class MultipartSmsMessageHandlerTest {
             IncomingEndSessionMessage.class, IncomingKeyExchangeMessage.class};
     try (MockedStatic<Log> logs = mockStatic(Log.class)) {
       for (int i = 0; i < prefixes.length; i++) {
+        assertEquals(wires[i], prefixes[i] + payload);
         IncomingTextMessage result = new MultipartSmsMessageHandler()
-                .processPotentialMultipartMessage(message(prefixes[i] + payload));
+                .processPotentialMultipartMessage(message(wires[i]));
         assertEquals(types[i], result.getClass());
-        assertEquals(Base64.encodeBytesWithoutPadding(new byte[]{0x10, 0x42}), result.getMessageBody());
+        assertEquals("EEI", result.getMessageBody());
       }
     }
+  }
+
+  @Test public void invalidBase64WithValidWirePrefixReturnsOriginal() {
+    String body = "FIgA!A";
+    assertTrue(WirePrefix.isEncryptedMessage(body));
+    IncomingTextMessage message = message(body);
+    try (MockedStatic<Log> logs = mockStatic(Log.class)) {
+      assertSame(message, new MultipartSmsMessageHandler().processPotentialMultipartMessage(message));
+    }
+  }
+
+  @Test public void transportSizingAndDecodeBoundaryArePreserved() throws Exception {
+    SmsTransportDetails details = new SmsTransportDetails();
+    assertEquals(117, SmsTransportDetails.BASE_MAX_BYTES);
+    assertEquals(116, SmsTransportDetails.SINGLE_MESSAGE_MAX_BYTES);
+    assertEquals(63, SmsTransportDetails.ENCRYPTED_SINGLE_MESSAGE_BODY_MAX_SIZE);
+    assertEquals(115, SmsTransportDetails.FIRST_MULTI_MESSAGE_MAX_BYTES);
+    assertEquals(114, SmsTransportDetails.MULTI_MESSAGE_MAX_BYTES);
+    assertEquals(1, details.getMessageCountForBytes(116));
+    assertEquals(2, details.getMessageCountForBytes(117));
+    assertEquals(2, details.getMessageCountForBytes(229));
+    assertEquals(3, details.getMessageCountForBytes(230));
+
+    assertArrayEquals(new byte[]{0x10, 0x42},
+            details.getDecodedMessage("E \tE\rI\n".getBytes(StandardCharsets.US_ASCII)));
+    assertThrows(IOException.class, () -> details.getDecodedMessage("EEI=Z".getBytes(StandardCharsets.US_ASCII)));
   }
 
   @Test public void multipartFragmentsStillAssemble() {

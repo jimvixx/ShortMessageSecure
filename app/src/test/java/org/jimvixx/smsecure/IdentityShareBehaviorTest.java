@@ -36,7 +36,9 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.mockito.MockedStatic;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.HexFormat;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
@@ -126,6 +128,45 @@ public class IdentityShareBehaviorTest {
       listener.getValue().onClick(activity.shareQrImage);
       verify(toast).show();
     }
+  }
+
+  private static final byte[] MANUAL_IDENTITY = HexFormat.of().parseHex(
+          "05ffff0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d");
+
+  @Test public void manualBase64AcceptsLegacyGroupingAndWhitespace() throws Exception {
+    Object parsed = parseManualIdentity("Bf_/:AQIDBAUG\u2003BwgJ-CgsM\fDQ4P\013EBESExQVFhcYGRobHB0=");
+    assertEquals("BASE64", manualIdentityField(parsed, "detected").toString());
+    assertEquals(true, manualIdentityField(parsed, "ok"));
+    assertArrayEquals(MANUAL_IDENTITY, (byte[]) manualIdentityField(parsed, "bytes"));
+  }
+
+  @Test public void manualIdentityDetectsHexBeforeBase64() throws Exception {
+    Object parsed = parseManualIdentity(
+            "05ff:ff01-02030405060708090a0b0c0d0e0f\u2003101112131415161718191a1b1c1d");
+    assertEquals("HEX", manualIdentityField(parsed, "detected").toString());
+    assertEquals(true, manualIdentityField(parsed, "ok"));
+    assertArrayEquals(MANUAL_IDENTITY, (byte[]) manualIdentityField(parsed, "bytes"));
+  }
+
+  @Test public void manualBase64RejectsIncompletePadding() throws Exception {
+    Object parsed = parseManualIdentity("Bf//AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw=");
+    assertEquals("BASE64", manualIdentityField(parsed, "detected").toString());
+    assertEquals(false, manualIdentityField(parsed, "ok"));
+    assertEquals(R.string.IdentityActivity__invalid_base64, manualIdentityField(parsed, "errorRes"));
+    assertNull(manualIdentityField(parsed, "bytes"));
+  }
+
+  private static Object parseManualIdentity(String input) throws Exception {
+    VerifyIdentityActivity activity = mock(VerifyIdentityActivity.class, CALLS_REAL_METHODS);
+    Method parser = VerifyIdentityActivity.class.getDeclaredMethod("parseHexOrBase64Identity", String.class);
+    parser.setAccessible(true);
+    return parser.invoke(activity, input);
+  }
+
+  private static Object manualIdentityField(Object result, String name) throws Exception {
+    Field field = result.getClass().getDeclaredField(name);
+    field.setAccessible(true);
+    return field.get(result);
   }
 
 }

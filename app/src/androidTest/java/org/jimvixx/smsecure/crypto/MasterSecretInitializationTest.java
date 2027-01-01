@@ -114,7 +114,7 @@ public class MasterSecretInitializationTest {
   public void invalidBase64IsReportedAsInvalidPassphrase() throws Exception {
     assertNotNull(MasterSecretUtil.generateMasterSecret(context, "correct password"));
 
-    for (String encoded : new String[] {" ", "!!!!"}) {
+    for (String encoded : new String[] {"A", "!!!!", "Zg=", "Zg==A"}) {
       assertTrue(preferences.edit().putString("master_secret", encoded).commit());
 
       try {
@@ -122,11 +122,22 @@ public class MasterSecretInitializationTest {
         fail("Expected InvalidPassphraseException for malformed Base64");
       } catch (InvalidPassphraseException expected) {
         assertTrue(expected.getCause() instanceof IOException);
-        if (encoded.equals(" ")) {
-          assertTrue(expected.getCause().getCause() instanceof IllegalArgumentException);
-        }
+        assertTrue(expected.getCause().getCause() instanceof IllegalArgumentException);
       }
     }
+  }
+
+  @Test
+  public void asciiWhitespaceInStoredMasterSecretIsAccepted() throws Exception {
+    MasterSecret original = MasterSecretUtil.generateMasterSecret(context, "correct password");
+    assertNotNull(original);
+    String stored = preferences.getString("master_secret", "");
+    assertTrue(preferences.edit().putString("master_secret",
+            " \t" + stored.substring(0, 4) + "\r\n" + stored.substring(4)).commit());
+
+    MasterSecret restored = MasterSecretUtil.getMasterSecret(context, "correct password");
+    assertArrayEquals(original.getEncryptionKey().getEncoded(), restored.getEncryptionKey().getEncoded());
+    assertArrayEquals(original.getMacKey().getEncoded(), restored.getMacKey().getEncoded());
   }
 
   @Test

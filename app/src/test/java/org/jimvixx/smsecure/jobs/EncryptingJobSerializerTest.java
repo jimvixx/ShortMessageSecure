@@ -18,52 +18,71 @@
 package org.jimvixx.smsecure.jobs;
 
 import android.content.Context;
-import android.util.Base64;
 import org.jimvixx.smsecure.jobs.persistence.EncryptingJobSerializer;
 import org.junit.Test;
-import org.mockito.MockedStatic;
 import org.whispersystems.jobqueue.Job;
 import org.whispersystems.jobqueue.persistence.JavaJobSerializer;
+
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.ObjectOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
 import static org.junit.Assert.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
 
 public class EncryptingJobSerializerTest {
-  @Test public void stableEnvelopeAndReadableLegacyDataAreSupported() throws Exception {
-    try (MockedStatic<Base64> base64 = base64()) {
-      Context context = mock(Context.class);
-      EncryptingJobSerializer serializer = new EncryptingJobSerializer(context);
-      Job original = new GenerateKeysJob(context);
-      String stable = serializer.serialize(original);
-      assertTrue(stable.startsWith("SMSecureJob:"));
-      assertTrue(serializer.deserialize(null, false, stable) instanceof GenerateKeysJob);
-      String legacy = new JavaJobSerializer().serialize(original);
-      Job migrated = serializer.deserialize(null, false, legacy);
-      assertTrue(migrated instanceof GenerateKeysJob);
-      assertEquals(stable, serializer.serialize(migrated));
+  private static final String GENERATE_KEYS = "SMSecureJob:AAAAAQANZ2VuZXJhdGVfa2V5cw==";
+
+  private final Context context = mock(Context.class);
+  private final EncryptingJobSerializer serializer = new EncryptingJobSerializer(context);
+
+  @Test public void stableEnvelopeMatchesKnownBytesAndReadsAsciiWhitespace() throws Exception {
+    assertEquals(GENERATE_KEYS, serializer.serialize(new GenerateKeysJob(context)));
+    for (String stored : new String[]{GENERATE_KEYS, "SMSecureJob: \tAAAAAQAN\r\nZ2VuZXJhdGVfa2V5cw= ="}) {
+      assertTrue(serializer.deserialize(null, false, stored) instanceof GenerateKeysJob);
     }
   }
 
-  @Test public void malformedAndNonJobLegacyRecordsFailClosed() throws Exception {
-    try (MockedStatic<Base64> base64 = base64()) {
-      EncryptingJobSerializer serializer = new EncryptingJobSerializer(mock(Context.class));
-      assertThrows(IOException.class, () -> serializer.deserialize(null, false, "SMSecureJob:!!!"));
-      assertThrows(IOException.class, () -> serializer.deserialize(null, false, "!!!"));
-      java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-      new java.io.ObjectOutputStream(bytes).writeObject("not a job");
-      String nonJob = java.util.Base64.getEncoder().encodeToString(bytes.toByteArray());
-      assertThrows(IOException.class, () -> serializer.deserialize(null, false, nonJob));
+  @Test public void readsHistoricalJavaFixtureWithWhitespaceAndMigratesToStableEnvelope() throws Exception {
+    try (InputStream fixture = getClass().getResourceAsStream("/jobs/sms-send-before-recovery.ser")) {
+      assertNotNull(fixture);
+      String legacy = Base64.getMimeEncoder(64, " \t\r\n".getBytes(StandardCharsets.US_ASCII))
+              .encodeToString(fixture.readAllBytes());
+      SmsSendJob restored = (SmsSendJob) serializer.deserialize(null, false, legacy);
+      assertEquals(42, restored.messageId);
+      assertEquals("attempt", restored.sendAttemptId);
+      assertEquals(0, restored.mappingGeneration);
+      assertEquals("group", restored.getGroupId());
+      assertEquals("SMSecureJob:AAAAAQAIc21zX3NlbmQAAAAAAAAAKgEABWdyb3VwAQAHYXR0ZW1wdA==",
+              serializer.serialize(restored));
     }
   }
 
-  private MockedStatic<Base64> base64() {
-    MockedStatic<Base64> result = mockStatic(Base64.class);
-    result.when(() -> Base64.encodeToString(any(byte[].class), anyInt()))
-            .thenAnswer(call -> java.util.Base64.getEncoder().encodeToString(call.getArgument(0)));
-    result.when(() -> Base64.decode(anyString(), anyInt()))
-            .thenAnswer(call -> java.util.Base64.getDecoder().decode((String)call.getArgument(0)));
-    return result;
+  @Test public void legacyWriterPreservesPaddedUnwrappedJavaSerialization() throws Exception {
+    Job job = new GenerateKeysJob(context);
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (ObjectOutputStream stream = new ObjectOutputStream(bytes)) {
+      stream.writeObject(job);
+    }
+    String expected = Base64.getMimeEncoder(Integer.MAX_VALUE, new byte[0]).encodeToString(bytes.toByteArray());
+    assertEquals(expected, new JavaJobSerializer().serialize(job));
+    Job restored = serializer.deserialize(null, false, expected);
+    assertEquals(GENERATE_KEYS, serializer.serialize(restored));
+  }
+
+  @Test public void malformedAndNonJobLegacyRecordsFailWithCheckedErrors() {
+    for (String malformed : new String[]{"!!!", "A", "Zg=", "Zg==AA", "Zg\f=="}) {
+      IOException stable = assertThrows(IOException.class,
+              () -> serializer.deserialize(null, false, "SMSecureJob:" + malformed));
+      assertEquals("Invalid job encoding", stable.getMessage());
+      IOException legacy = assertThrows(IOException.class, () -> serializer.deserialize(null, false, malformed));
+      assertEquals("Invalid legacy job encoding", legacy.getMessage());
+    }
+    IOException nonJob = assertThrows(IOException.class,
+            () -> serializer.deserialize(null, false, "rO0ABXQACW5vdCBhIGpvYg=="));
+    assertEquals("Invalid legacy job type", nonJob.getMessage());
   }
 }
-

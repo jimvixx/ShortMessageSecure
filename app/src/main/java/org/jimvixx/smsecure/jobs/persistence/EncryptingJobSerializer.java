@@ -1,7 +1,6 @@
 package org.jimvixx.smsecure.jobs.persistence;
 
 import android.content.Context;
-import android.util.Base64;
 import org.jimvixx.smsecure.jobs.StableJobCodec;
 
 import org.jimvixx.smsecure.crypto.MasterCipher;
@@ -14,6 +13,7 @@ import org.whispersystems.jobqueue.persistence.JobSerializer;
 import org.whispersystems.libsignal.InvalidMessageException;
 
 import java.io.IOException;
+import java.util.Base64;
 
 public class EncryptingJobSerializer implements JobSerializer {
 
@@ -28,7 +28,7 @@ public class EncryptingJobSerializer implements JobSerializer {
 
   @Override
   public String serialize(Job job) throws IOException {
-    String plaintext = PREFIX + Base64.encodeToString(StableJobCodec.encode(job), Base64.NO_WRAP);
+    String plaintext = PREFIX + Base64.getEncoder().encodeToString(StableJobCodec.encode(job));
 
     if (job.getEncryptionKeys() != null) {
       MasterSecret masterSecret = ParcelUtil.deserialize(job.getEncryptionKeys().getEncoded(),
@@ -55,8 +55,10 @@ public class EncryptingJobSerializer implements JobSerializer {
       }
 
       if (plaintext.startsWith(PREFIX)) {
+        String payload = plaintext.substring(PREFIX.length())
+                .replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
         try {
-          return StableJobCodec.decode(context, Base64.decode(plaintext.substring(PREFIX.length()), Base64.NO_WRAP));
+          return StableJobCodec.decode(context, Base64.getDecoder().decode(payload));
         } catch (IllegalArgumentException e) {
           throw new IOException("Invalid job encoding", e);
         }

@@ -18,7 +18,6 @@ package org.whispersystems.jobqueue.persistence;
 
 import org.whispersystems.jobqueue.EncryptionKeys;
 import org.whispersystems.jobqueue.Job;
-import org.whispersystems.jobqueue.util.Base64;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -27,6 +26,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.Base64;
 
 /**
  * An implementation of {@link org.whispersystems.jobqueue.persistence.JobSerializer} that uses
@@ -45,13 +45,14 @@ public class JavaJobSerializer implements JobSerializer {
     ObjectOutputStream    oos  = new ObjectOutputStream(baos);
     oos.writeObject(job);
 
-    return Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+    return Base64.getEncoder().encodeToString(baos.toByteArray());
   }
 
   @Override
   public Job deserialize(EncryptionKeys keys, boolean encrypted, String serialized) throws IOException {
     try {
-      ByteArrayInputStream bais = new ByteArrayInputStream(Base64.decode(serialized, Base64.NO_WRAP));
+      String normalized = serialized.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+      ByteArrayInputStream bais = new ByteArrayInputStream(Base64.getDecoder().decode(normalized));
       ObjectInputStream    ois  = new ObjectInputStream(bais);
 
       Object value = ois.readObject();
