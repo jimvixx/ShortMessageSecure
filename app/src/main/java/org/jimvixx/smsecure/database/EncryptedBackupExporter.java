@@ -68,15 +68,17 @@ public class EncryptedBackupExporter {
   public static void exportToUri(@NonNull Context context, @NonNull Uri outputUri) throws IOException {
     File parentDir = getAppDataParentDir(context);
 
-    OutputStream raw = null;
+    OutputStream raw = context.getContentResolver().openOutputStream(outputUri, "w");
+    if (raw == null) throw new IOException("openOutputStream() returned null for: " + outputUri);
+
     ZipOutputStream zos = null;
-    boolean wroteAnything = false;
-
     try {
-      raw = context.getContentResolver().openOutputStream(outputUri, "w");
-      if (raw == null) throw new IOException("openOutputStream() returned null for: " + outputUri);
-
-      zos = new ZipOutputStream(new BufferedOutputStream(raw));
+      zos = new ZipOutputStream(new BufferedOutputStream(raw) {
+        @Override
+        public void close() {
+          // The exporter flushes the ZIP and closes the provider stream explicitly.
+        }
+      });
 
       for (String name : INCLUDED_TOP_LEVEL_DIRS) {
         File dir = new File(parentDir, name);
@@ -90,21 +92,24 @@ public class EncryptedBackupExporter {
         zos.closeEntry();
 
         zipDirectoryRecursive(dir, name, zos);
-        wroteAnything = true;
       }
 
       zos.finish();
-      wroteAnything = true;
+      zos.flush();
+      zos.close();
+    } catch (Throwable failure) {
+      if (zos != null) closeAfterFailure(zos, failure);
+      closeAfterFailure(raw, failure);
+      throw failure;
+    }
+    raw.close();
+  }
 
-    } catch (IOException e) {
-      if (wroteAnything) {
-        Log.w(TAG, "Export threw after data was written; treating as success. Error:", e);
-        return;
-      }
-      throw e;
-    } finally {
-      closeQuietly(zos);
-      closeQuietly(raw);
+  private static void closeAfterFailure(Closeable stream, Throwable failure) {
+    try {
+      stream.close();
+    } catch (Throwable closeFailure) {
+      if (closeFailure != failure) failure.addSuppressed(closeFailure);
     }
   }
 
@@ -129,24 +134,24 @@ public class EncryptedBackupExporter {
         ZipEntry e = new ZipEntry(entryName);
         zos.putNextEntry(e);
 
+        boolean writingToZip = false;
         try (FileInputStream fis = new FileInputStream(f);
              BufferedInputStream bis = new BufferedInputStream(fis)) {
 
           byte[] buffer = new byte[64 * 1024];
           int read;
           while ((read = bis.read(buffer)) != -1) {
+            writingToZip = true;
             zos.write(buffer, 0, read);
+            writingToZip = false;
           }
 
         } catch (IOException ioe) {
+          if (writingToZip) throw ioe;
           // Unreadable files should not fail the whole export.
           Log.w(TAG, "Skipping unreadable file: " + f.getAbsolutePath(), ioe);
-        } finally {
-          try {
-            zos.closeEntry();
-          } catch (IOException ignored) {
-          }
         }
+        zos.closeEntry();
       }
     }
   }
@@ -459,13 +464,4 @@ public class EncryptedBackupExporter {
       if (temporary.exists() && !temporary.delete()) Log.w(TAG, "Cannot clean temporary restore marker");
     }
   }
-  private static void closeQuietly(@Nullable Closeable c) {
-    if (c == null) return;
-    try {
-      c.close();
-    } catch (Throwable t) {
-      Log.w(TAG, "closeQuietly() ignored:", t);
-    }
-  }
-
 }
