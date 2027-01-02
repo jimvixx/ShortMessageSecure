@@ -17,6 +17,7 @@ import org.jimvixx.smsecure.recipients.Recipients;
 import org.jimvixx.smsecure.service.KeyCachingService;
 import org.jimvixx.smsecure.sms.IncomingTextMessage;
 import org.jimvixx.smsecure.sms.MultipartSmsMessageHandler;
+import org.jimvixx.smsecure.sms.MultipartSmsTransportMessage;
 import org.jimvixx.smsecure.util.SMSecurePreferences;
 import org.jimvixx.smsecure.util.dualsim.DualSimUtil;
 import org.jimvixx.smsecure.util.dualsim.SubscriptionInfoCompat;
@@ -94,12 +95,16 @@ public class SmsReceiveJob extends ContextJob {
       Log.w(TAG, "*** Received blocked SMS, ignoring...");
       return;
     }
-    if (WirePrefix.isPrefixedMessage(rawMessage.get().getMessageBody())
-            && currentSubscriptionId == INVALID_SUBSCRIPTION_ID) {
-      throw new UnresolvedSubscriptionException();
-    }
 
-    Optional<IncomingTextMessage> message = processWireMessage(rawMessage.get());
+    Optional<IncomingTextMessage> message = rawMessage;
+    String body = rawMessage.get().getMessageBody();
+    if (WirePrefix.isPrefixedMessage(body)) {
+      if (currentSubscriptionId == INVALID_SUBSCRIPTION_ID) {
+        if (MultipartSmsTransportMessage.isObsoleteFragment(body)) return;
+        throw new UnresolvedSubscriptionException();
+      }
+      message = Optional.fromNullable(multipartMessageHandler.processPotentialMultipartMessage(rawMessage.get()));
+    }
 
     if (message.isPresent()) {
       Pair<Long, Long> messageAndThreadId = storeMessage(message.get());
@@ -218,14 +223,6 @@ public class SmsReceiveJob extends ContextJob {
     }
 
     return Optional.of(new IncomingTextMessage(messages));
-  }
-
-  private Optional<IncomingTextMessage> processWireMessage(IncomingTextMessage message) {
-    if (WirePrefix.isPrefixedMessage(message.getMessageBody())) {
-      return Optional.fromNullable(multipartMessageHandler.processPotentialMultipartMessage(message));
-    } else {
-      return Optional.of(message);
-    }
   }
 
   @SuppressWarnings("deprecation")

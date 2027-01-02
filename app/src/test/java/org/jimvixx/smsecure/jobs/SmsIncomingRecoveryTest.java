@@ -18,6 +18,7 @@
 package org.jimvixx.smsecure.jobs;
 
 import android.content.Context;
+import android.telephony.SmsMessage;
 
 import org.jimvixx.smsecure.crypto.MasterSecret;
 import org.jimvixx.smsecure.crypto.SmsCipher;
@@ -28,18 +29,23 @@ import org.jimvixx.smsecure.database.model.DisplayRecord;
 import org.jimvixx.smsecure.database.model.SmsMessageRecord;
 import org.jimvixx.smsecure.logging.Log;
 import org.jimvixx.smsecure.notifications.MessageNotifier;
+import org.jimvixx.smsecure.protocol.WirePrefix;
 import org.jimvixx.smsecure.recipients.Recipient;
 import org.jimvixx.smsecure.recipients.Recipients;
+import org.jimvixx.smsecure.service.KeyCachingService;
+import org.jimvixx.smsecure.sms.IncomingTextMessage;
 import org.jimvixx.smsecure.util.SMSecurePreferences;
 import org.jimvixx.smsecure.util.dualsim.SubscriptionInfoCompat;
 import org.jimvixx.smsecure.util.dualsim.SubscriptionManagerCompat;
-import org.jimvixx.smsecure.sms.IncomingTextMessage;
 import org.junit.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.whispersystems.libsignal.util.guava.Optional;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -125,6 +131,76 @@ public class SmsIncomingRecoveryTest {
 
     assertTrue(job.onShouldRetry(new SmsReceiveJob.UnresolvedSubscriptionException()));
     assertFalse(job.onShouldRetry(new IllegalStateException()));
+  }
+
+  @Test public void obsoleteFragmentFinishesWithoutStorageForResolvedAndUnresolvedSubscriptions() throws Exception {
+    try (Fixture fixture = new Fixture();
+         MockedStatic<KeyCachingService> keys = mockStatic(KeyCachingService.class)) {
+      SmsReceiveJob job = receiveJob(fixture, "hUIvEAIhQg");
+      when(fixture.manager.getActiveSubscriptionInfoFromDeviceSubscriptionId(11))
+              .thenReturn(Optional.absent());
+      job.onRun();
+
+      SubscriptionInfoCompat current = mock(SubscriptionInfoCompat.class);
+      when(current.getSubscriptionId()).thenReturn(7);
+      when(fixture.manager.getActiveSubscriptionInfoFromDeviceSubscriptionId(11))
+              .thenReturn(Optional.of(current));
+      job.onRun();
+
+      fixture.databases.verifyNoInteractions();
+      fixture.notifications.verifyNoInteractions();
+    }
+  }
+
+  @Test public void unresolvedSubscriptionStillRetriesModernAndMalformedPrefixedMessages() throws Exception {
+    try (Fixture fixture = new Fixture();
+         MockedStatic<KeyCachingService> keys = mockStatic(KeyCachingService.class)) {
+      when(fixture.manager.getActiveSubscriptionInfoFromDeviceSubscriptionId(11))
+              .thenReturn(Optional.absent());
+
+      assertThrows(SmsReceiveJob.UnresolvedSubscriptionException.class,
+              () -> receiveJob(fixture, "8rE1EAFC").onRun());
+      fixture.logs.verifyNoInteractions();
+      assertThrows(SmsReceiveJob.UnresolvedSubscriptionException.class,
+              () -> receiveJob(fixture, "2RlmEAI").onRun());
+      fixture.logs.verifyNoInteractions();
+
+      fixture.databases.verifyNoInteractions();
+      fixture.notifications.verifyNoInteractions();
+    }
+  }
+
+  @Test public void unprefixedBodyWithFragmentLikePayloadReachesPlaintextStorage() throws Exception {
+    try (Fixture fixture = new Fixture();
+         MockedStatic<KeyCachingService> keys = mockStatic(KeyCachingService.class)) {
+      String body = "texTEAIhQg";
+      assertFalse(WirePrefix.isPrefixedMessage(body));
+      keys.when(() -> KeyCachingService.getMasterSecret(fixture.context)).thenReturn(fixture.masterSecret);
+      when(fixture.manager.getActiveSubscriptionInfoFromDeviceSubscriptionId(11))
+              .thenReturn(Optional.absent());
+      // Stop at the inbox boundary so this test needs no Android database or notifier.
+      IllegalStateException inboxReached = new IllegalStateException("Reached inbox");
+      when(fixture.database.insertMessageInbox(eq(fixture.masterSecret), any(IncomingTextMessage.class)))
+              .thenAnswer(invocation -> {
+                IncomingTextMessage incoming = invocation.getArgument(1);
+                assertEquals(IncomingTextMessage.class, incoming.getClass());
+                assertEquals(body, incoming.getMessageBody());
+                assertEquals(-1, incoming.getSubscriptionId());
+                throw inboxReached;
+              });
+
+      assertSame(inboxReached, assertThrows(IllegalStateException.class,
+              () -> receiveJob(fixture, body).onRun()));
+    }
+  }
+
+  private static SmsReceiveJob receiveJob(Fixture fixture, String body) {
+    byte[] pdu = {1};
+    SmsMessage sms = mock(SmsMessage.class);
+    when(sms.getDisplayMessageBody()).thenReturn(body);
+    SmsReceiveJob job = spy(new SmsReceiveJob(fixture.context, new Object[]{pdu}, 7, 11, 0, "3gpp"));
+    doReturn(sms).when(job).createSmsMessage(pdu);
+    return job;
   }
 
   private static final class Fixture implements AutoCloseable {
