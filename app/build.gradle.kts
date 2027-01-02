@@ -272,7 +272,7 @@ dependencies {
 
     implementation("com.google.android.material:material:1.14.0")
     implementation("com.google.protobuf:protobuf-java:4.37.1")
-    implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.zxing:core:3.6.0")
 
     implementation("com.googlecode.libphonenumber:libphonenumber:9.0.46")
 
